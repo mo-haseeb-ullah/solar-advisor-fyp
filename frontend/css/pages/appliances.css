@@ -1,0 +1,109 @@
+/* ═══════════════════════════════════════════════════════════
+   SOLAR ADVISOR — APPLIANCES PAGE STYLES
+   Only appliance-manager-specific rules.
+   ═══════════════════════════════════════════════════════════ */
+
+/* ── Legacy aliases ──────────────────────────────────────────── */
+.card  { background: #0d1929; border: 1px solid rgba(255,255,255,.07); border-radius: 16px; }
+.field {
+  background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.10);
+  color: #fff; border-radius: 10px; padding: 10px 14px; font-size: 14px; width: 100%;
+  transition: all .2s; font-family: 'Inter', sans-serif;
+}
+.field:focus { outline: none; border-color: rgba(245,158,11,.7); background: rgba(255,255,255,.08); box-shadow: 0 0 0 3px rgba(245,158,11,.1); }
+.field::placeholder { color: rgba(255,255,255,.28); }
+.field.error { border-color: rgba(239,68,68,.7); background: rgba(239,68,68,.05); }
+.field.valid { border-color: rgba(34,197,94,.5); }
+select.field option { background: #0f172a; color: #fff; }
+.btn-primary {
+  background: linear-gradient(135deg,#f59e0b,#f97316); border: none; color: #fff;
+  font-weight: 600; border-radius: 10px; cursor: pointer; transition: all .2s;
+  font-family: 'Inter', sans-serif; display: inline-flex; align-items: center;
+}
+.btn-primary:hover { opacity: .9; transform: translateY(-1px); box-shadow: 0 8px 24px rgba(245,158,11,.3); }
+.btn-ghost {
+  background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.1); color: #fff;
+  font-weight: 500; border-radius: 10px; cursor: pointer; transition: all .2s; font-family: 'Inter', sans-serif;
+}
+.btn-ghost:hover { background: rgba(255,255,255,.1); border-color: rgba(255,255,255,.2); }
+.btn-danger {
+  background: rgba(239,68,68,.1); border: 1px solid rgba(239,68,68,.25); color: #f87171;
+  border-radius: 8px; cursor: pointer; transition: all .2s; font-family: 'Inter', sans-serif;
+}
+.btn-danger:hover { background: rgba(239,68,68,.2); border-color: rgba(239,68,68,.4); }
+.badge { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 20px; font-size: 11px; font-weight: 500; }
+.badge-solar { background: rgba(245,158,11,.12); color: #fbbf24; border: 1px solid rgba(245,158,11,.2); }
+.badge-green { background: rgba(34,197,94,.12);  color: #4ade80; border: 1px solid rgba(34,197,94,.2);  }
+
+/* ── Quick-add appliance cards (21st.dev integrations pattern) ── */
+.appliance-card {
+  background: #0d1929;
+  border: 1px solid rgba(255,255,255,.07);
+  border-radius: 14px;
+  padding: 18px;
+  cursor: pointer;
+  transition: all .22s;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  position: relative;
+  overflow: hidden;
+}
+.appliance-card::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: linear-gradient(135deg, rgba(245,158,11,.06), rgba(249,115,22,.03));
+  opacity: 0;
+  transition: opacity .22s;
+}
+.appliance-card:hover { border-color: rgba(245,158,11,.4); transform: translateY(-2px); box-shadow: 0 12px 28px rgba(0,0,0,.3); }
+.appliance-card:hover::before { opacity: 1; }
+.appliance-card .card-icon { width: 42px; height: 42px; border-radius: 10px; display: flex; align-items: center; justify-content: center; }
+.appliance-card .card-footer { border-top: 1px dashed rgba(255,255,255,.08); padding-top: 12px; display: flex; align-items: center; justify-content: space-between; }
+.add-chip {
+  font-size: 11px; font-weight: 600;
+  display: flex; align-items: center; gap: 4px;
+  padding: 4px 10px; border-radius: 6px;
+  background: rgba(245,158,11,.10); border: 1px solid rgba(245,158,11,.25); color: #fbbf24;
+  transition: all .2s;
+}
+.appliance-card:hover .add-chip { background: rgba(245,158,11,.20); border-color: rgba(245,158,11,.5); }
+
+/* ── Appliance table row ─────────────────────────────────────── */
+.appliance-row { border-bottom: 1px solid rgba(255,255,255,.05); transition: background .15s; }
+.appliance-row:hover { background: rgba(255,255,255,.02); }
+.appliance-row:last-child { border-bottom: none; }
+
+/* ── Summary panel KPI colour variants ───────────────────────── */
+/* These extend .kpi-card from shared.css with accent colours     */
+.kpi-solar { background: rgba(245,158,11,.07); border-color: rgba(245,158,11,.2); }
+.kpi-flame { background: rgba(249,115,22,.07);  border-color: rgba(249,115,22,.2);  }
+.kpi-blue  { background: rgba(59,130,246,.07);  border-color: rgba(59,130,246,.2);  }
+.kpi-green { background: rgba(34,197,94,.07);   border-color: rgba(34,197,94,.2);   }
+
+/* ── Consumption progress bar ────────────────────────────────── */
+.usage-bar  { height: 6px; border-radius: 4px; background: rgba(255,255,255,.06); overflow: hidden; margin-top: 6px; }
+.usage-fill { height: 100%; border-radius: 4px; background: linear-gradient(90deg,#f59e0b,#f97316); transition: width .5s ease; }
+
+/* ── Validation feedback ─────────────────────────────────────── */
+.err-msg  { font-size: 11px; color: #f87171; margin-top: 4px; display: none; }
+.hint-msg { font-size: 11px; color: #64748b;  margin-top: 4px; }
+
+/* ── Light mode overrides ─────────────────────────────────────── */
+html:not(.dark) .card           { background: #fff; border-color: rgba(0,0,0,.08); }
+html:not(.dark) .field          { background: rgba(0,0,0,.04); border-color: rgba(0,0,0,.12); color: #0f172a; }
+html:not(.dark) .field::placeholder { color: rgba(0,0,0,.30); }
+html:not(.dark) .field:focus    { border-color: rgba(245,158,11,.70); background: #fff; }
+html:not(.dark) .field.error    { border-color: rgba(239,68,68,.60); background: rgba(239,68,68,.03); }
+html:not(.dark) select.field option { background: #fff; color: #0f172a; }
+html:not(.dark) .btn-ghost      { background: rgba(0,0,0,.04); border-color: rgba(0,0,0,.12); color: #0f172a; }
+html:not(.dark) .btn-ghost:hover{ background: rgba(0,0,0,.08); }
+html:not(.dark) .appliance-card { background: #fff; border-color: rgba(0,0,0,.08); }
+html:not(.dark) .appliance-card:hover { border-color: rgba(245,158,11,.5); }
+html:not(.dark) .appliance-card .card-footer { border-color: rgba(0,0,0,.08); }
+html:not(.dark) .appliance-row  { border-color: rgba(0,0,0,.05); }
+html:not(.dark) .appliance-row:hover { background: rgba(0,0,0,.02); }
+html:not(.dark) .usage-bar      { background: rgba(0,0,0,.08); }
+html:not(.dark) .text-gray-400  { color: #64748b; }
+html:not(.dark) .text-gray-500  { color: #94a3b8; }
+html:not(.dark) .text-gray-300  { color: #374151; }

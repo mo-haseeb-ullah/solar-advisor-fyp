@@ -1,0 +1,15 @@
+[
+  { "name": "Karachi",     "province": "Sindh",        "psh": 5.8, "disco": "HESCO/KESC" },
+  { "name": "Lahore",      "province": "Punjab",       "psh": 4.6, "disco": "LESCO"      },
+  { "name": "Islamabad",   "province": "ICT",          "psh": 4.4, "disco": "IESCO"      },
+  { "name": "Rawalpindi",  "province": "Punjab",       "psh": 4.4, "disco": "IESCO"      },
+  { "name": "Faisalabad",  "province": "Punjab",       "psh": 4.9, "disco": "FESCO"      },
+  { "name": "Multan",      "province": "Punjab",       "psh": 5.5, "disco": "MEPCO"      },
+  { "name": "Peshawar",    "province": "KPK",          "psh": 4.8, "disco": "PESCO"      },
+  { "name": "Quetta",      "province": "Balochistan",  "psh": 6.1, "disco": "QESCO"      },
+  { "name": "Sukkur",      "province": "Sindh",        "psh": 6.0, "disco": "HESCO"      },
+  { "name": "Hyderabad",   "province": "Sindh",        "psh": 5.6, "disco": "HESCO"      },
+  { "name": "Bahawalpur",  "province": "Punjab",       "psh": 5.8, "disco": "MEPCO"      },
+  { "name": "Gwadar",      "province": "Balochistan",  "psh": 5.9, "disco": "QESCO"      },
+  { "name": "Sialkot",     "province": "Punjab",       "psh": 4.5, "disco": "GEPCO"      }
+]

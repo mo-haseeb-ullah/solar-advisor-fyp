@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="en" class="dark scroll-smooth">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Solar Advisor — Smart Solar Planning for Pakistan</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<!-- MVC: Model layer + App bootstrap (run before paint for theme) -->
+<script src="js/model.js"></script>
+<script src="js/app.js"></script>
+<script>
+tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        solar: { 50:'#fffbeb',100:'#fef3c7',200:'#fde68a',300:'#fcd34d',400:'#fbbf24',500:'#f59e0b',600:'#d97706',700:'#b45309',800:'#92400e',900:'#78350f' },
+        navy: { 50:'#eff6ff',100:'#dbeafe',200:'#bfdbfe',300:'#93c5fd',400:'#60a5fa',500:'#3b82f6',600:'#1e40af',700:'#1e3a8a',800:'#1e3a5f',900:'#0f172a' },
+        flame: { 400:'#fb923c',500:'#f97316',600:'#ea580c',700:'#c2410c' }
+      },
+      fontFamily: { sans:['Inter','sans-serif'], display:['Space Grotesk','sans-serif'] },
+    }
+  }
+}
+</script>
+<!-- Shared design system -->
+<link rel="stylesheet" href="css/shared.css"/>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Inter',sans-serif;transition:background 0.3s,color 0.3s}
+.glass{background:rgba(255,255,255,0.05);backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,0.1)}
+.glass-light{background:rgba(255,255,255,0.85);backdrop-filter:blur(16px);border:1px solid rgba(0,0,0,0.08)}
+.gradient-text{background:linear-gradient(135deg,#f59e0b,#f97316,#fbbf24);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.gradient-text-blue{background:linear-gradient(135deg,#60a5fa,#3b82f6,#1e40af);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.hero-glow{background:radial-gradient(ellipse 80% 60% at 50% 40%,rgba(245,158,11,0.15) 0%,rgba(249,115,22,0.08) 40%,transparent 70%)}
+.card-hover{transition:transform 0.3s ease,box-shadow 0.3s ease}
+.card-hover:hover{transform:translateY(-6px);box-shadow:0 24px 48px rgba(0,0,0,0.3)}
+.solar-panel{display:grid;grid-template-columns:repeat(4,1fr);gap:3px;padding:6px;background:#1a2744;border-radius:8px;border:2px solid #2d4a7a}
+.panel-cell{height:28px;background:linear-gradient(135deg,#1a3a6e,#0f2a54);border:1px solid #2d4a7a;border-radius:2px;position:relative;overflow:hidden}
+.panel-cell::after{content:'';position:absolute;top:0;left:-100%;width:50%;height:100%;background:linear-gradient(90deg,transparent,rgba(250,204,21,0.2),transparent);animation:shimmer 2.5s ease-in-out infinite}
+.panel-cell:nth-child(2n)::after{animation-delay:0.4s}
+.panel-cell:nth-child(3n)::after{animation-delay:0.8s}
+.sun-rays{animation:spin 20s linear infinite}
+.orbit{animation:float 4s ease-in-out infinite}
+.orbit-2{animation:float 5s ease-in-out 1s infinite}
+.orbit-3{animation:float 6s ease-in-out 2s infinite}
+.feature-icon-wrap{background:linear-gradient(135deg,rgba(245,158,11,0.2),rgba(249,115,22,0.1));border:1px solid rgba(245,158,11,0.3);transition:all 0.3s}
+.feature-card:hover .feature-icon-wrap{background:linear-gradient(135deg,rgba(245,158,11,0.4),rgba(249,115,22,0.2));box-shadow:0 0 30px rgba(245,158,11,0.3)}
+.step-line{background:linear-gradient(90deg,#f59e0b,#f97316)}
+.nav-link{position:relative}
+.nav-link::after{content:'';position:absolute;bottom:-2px;left:0;width:0;height:2px;background:linear-gradient(90deg,#f59e0b,#f97316);transition:width 0.3s}
+.nav-link:hover::after{width:100%}
+.city-tag{transition:all 0.2s;cursor:pointer}
+.city-tag:hover{background:linear-gradient(135deg,#f59e0b,#f97316);color:#0f172a;transform:scale(1.05)}
+.stat-counter{font-family:'Space Grotesk',sans-serif}
+.testimonial-card{transition:transform 0.3s}
+.testimonial-card:hover{transform:scale(1.02)}
+::-webkit-scrollbar{width:6px}
+::-webkit-scrollbar-track{background:#0f172a}
+::-webkit-scrollbar-thumb{background:linear-gradient(#f59e0b,#f97316);border-radius:3px}
+.mobile-menu{transition:max-height 0.4s ease,opacity 0.4s ease;max-height:0;opacity:0;overflow:hidden}
+.mobile-menu.open{max-height:500px;opacity:1}
+.reveal{opacity:0;transform:translateY(30px);transition:opacity 0.7s ease,transform 0.7s ease}
+.reveal.visible{opacity:1;transform:translateY(0)}
+.dashboard-preview{background:linear-gradient(135deg,#0f172a 0%,#1e3a5f 50%,#0f172a 100%)}
+.bar-chart-bar{transition:height 0.8s ease}
+@media(max-width:768px){.solar-panel{grid-template-columns:repeat(3,1fr)}}
+</style>
+</head>
+<body class="bg-navy-900 text-white dark:bg-navy-900 dark:text-white">
+
+<!-- ═══════════════ NAVBAR (injected by SA.Navbar component) ═══════════════ -->
+<div id="sa-navbar-root"></div>
+
+<!-- ═══════════════ HERO ═══════════════ -->
+<section class="relative min-h-screen flex items-center pt-16 overflow-hidden">
+  <!-- Background glow -->
+  <div class="absolute inset-0 hero-glow pointer-events-none"></div>
+  <!-- Grid BG -->
+  <div class="absolute inset-0 opacity-5" style="background-image:linear-gradient(rgba(255,255,255,0.1) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,0.1) 1px,transparent 1px);background-size:60px 60px"></div>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 w-full">
+    <div class="grid lg:grid-cols-2 gap-16 items-center">
+      <!-- Left: Copy -->
+      <div class="space-y-8 reveal">
+        <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full glass border border-solar-500/30 text-sm text-solar-400">
+          <span class="w-2 h-2 rounded-full bg-solar-400 animate-pulse"></span>
+          Intelligent Solar Planning for Pakistan
+        </div>
+        <h1 class="font-display text-5xl sm:text-6xl lg:text-7xl font-bold leading-tight text-white">
+          Power Your Home with
+          <span class="gradient-text block">Solar Intelligence</span>
+        </h1>
+        <p class="text-lg text-gray-400 leading-relaxed max-w-xl">
+          Enter your appliances, select your city, and let Solar Advisor calculate the perfect solar system size, cost, savings, and payback period — tailored for Pakistan's grid and sunlight.
+        </p>
+        <div class="flex flex-wrap gap-4">
+          <a href="register.html" class="px-8 py-4 rounded-2xl bg-gradient-to-r from-solar-500 to-flame-500 text-white font-semibold text-lg hover:opacity-90 transition-all shadow-2xl shadow-solar-500/30 cursor-pointer flex items-center gap-2">
+            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+            Start Planning Free
+          </a>
+          <a href="dashboard.html" class="px-8 py-4 rounded-2xl glass border border-white/20 text-white font-semibold text-lg hover:bg-white/10 transition-all cursor-pointer flex items-center gap-2">
+            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            View Demo
+          </a>
+        </div>
+        <!-- Quick stats -->
+        <div class="flex flex-wrap gap-6 pt-4">
+          <div class="text-center"><p class="text-2xl font-display font-bold gradient-text">30+</p><p class="text-xs text-gray-400">Cities Covered</p></div>
+          <div class="w-px bg-white/10"></div>
+          <div class="text-center"><p class="text-2xl font-display font-bold gradient-text">Rs.2.4L</p><p class="text-xs text-gray-400">Avg Annual Savings</p></div>
+          <div class="w-px bg-white/10"></div>
+          <div class="text-center"><p class="text-2xl font-display font-bold gradient-text">4.5yr</p><p class="text-xs text-gray-400">Avg Payback Period</p></div>
+        </div>
+      </div>
+
+      <!-- Right: Solar Visual -->
+      <div class="relative flex items-center justify-center h-96 lg:h-auto reveal">
+        <!-- Sun -->
+        <div class="absolute top-8 right-8 lg:top-0 lg:right-16">
+          <div class="w-24 h-24 rounded-full bg-gradient-to-br from-solar-300 to-solar-500 shadow-2xl shadow-solar-500/60 animate-pulse-glow relative">
+            <svg class="absolute inset-0 w-full h-full sun-rays" viewBox="0 0 100 100" fill="none">
+              <circle cx="50" cy="50" r="22" fill="url(#sunGrad)"/>
+              <defs><radialGradient id="sunGrad"><stop offset="0%" stop-color="#fef3c7"/><stop offset="100%" stop-color="#f59e0b"/></radialGradient></defs>
+              <line x1="50" y1="5" x2="50" y2="15" stroke="#fcd34d" stroke-width="3" stroke-linecap="round"/>
+              <line x1="50" y1="85" x2="50" y2="95" stroke="#fcd34d" stroke-width="3" stroke-linecap="round"/>
+              <line x1="5" y1="50" x2="15" y2="50" stroke="#fcd34d" stroke-width="3" stroke-linecap="round"/>
+              <line x1="85" y1="50" x2="95" y2="50" stroke="#fcd34d" stroke-width="3" stroke-linecap="round"/>
+              <line x1="18.93" y1="18.93" x2="25.99" y2="25.99" stroke="#fcd34d" stroke-width="3" stroke-linecap="round"/>
+              <line x1="74.01" y1="74.01" x2="81.07" y2="81.07" stroke="#fcd34d" stroke-width="3" stroke-linecap="round"/>
+              <line x1="81.07" y1="18.93" x2="74.01" y2="25.99" stroke="#fcd34d" stroke-width="3" stroke-linecap="round"/>
+              <line x1="25.99" y1="74.01" x2="18.93" y2="81.07" stroke="#fcd34d" stroke-width="3" stroke-linecap="round"/>
+            </svg>
+          </div>
+        </div>
+
+        <!-- Main solar panel group -->
+        <div class="orbit relative z-10">
+          <div class="solar-panel w-56">
+            <div class="panel-cell"></div><div class="panel-cell"></div><div class="panel-cell"></div><div class="panel-cell"></div>
+            <div class="panel-cell"></div><div class="panel-cell"></div><div class="panel-cell"></div><div class="panel-cell"></div>
+            <div class="panel-cell"></div><div class="panel-cell"></div><div class="panel-cell"></div><div class="panel-cell"></div>
+            <div class="panel-cell"></div><div class="panel-cell"></div><div class="panel-cell"></div><div class="panel-cell"></div>
+          </div>
+          <div class="mt-2 text-center text-xs text-solar-400 font-medium">5 kW System</div>
+        </div>
+
+        <!-- Floating data cards -->
+        <div class="orbit-2 absolute top-10 left-0 glass rounded-2xl p-3 min-w-max">
+          <p class="text-xs text-gray-400">Daily Generation</p>
+          <p class="text-xl font-display font-bold text-solar-400">24.5 kWh</p>
+          <div class="flex gap-1 mt-1">
+            <span class="w-2 h-6 rounded bg-solar-500/60"></span><span class="w-2 h-8 rounded bg-solar-500/80"></span><span class="w-2 h-5 rounded bg-solar-500/60"></span><span class="w-2 h-9 rounded bg-solar-500"></span><span class="w-2 h-7 rounded bg-solar-500/80"></span>
+          </div>
+        </div>
+
+        <div class="orbit-3 absolute bottom-10 right-0 glass rounded-2xl p-3 min-w-max">
+          <p class="text-xs text-gray-400">Monthly Savings</p>
+          <p class="text-xl font-display font-bold text-green-400">Rs. 18,500</p>
+          <p class="text-xs text-green-400 mt-1">↑ 42% vs grid</p>
+        </div>
+
+        <div class="orbit absolute bottom-4 left-8 glass rounded-2xl p-3 min-w-max">
+          <p class="text-xs text-gray-400">System Size</p>
+          <p class="text-xl font-display font-bold gradient-text">5 kW</p>
+          <p class="text-xs text-gray-500 mt-1">Karachi · 5.8 PSH</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ STATS BAR ═══════════════ -->
+<section class="py-12 border-y border-white/5">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-8">
+      <div class="text-center reveal">
+        <p class="stat-counter text-4xl font-bold gradient-text" data-target="30">0</p>
+        <p class="text-sm text-gray-400 mt-1">Cities with Solar Data</p>
+      </div>
+      <div class="text-center reveal">
+        <p class="stat-counter text-4xl font-bold gradient-text" data-target="2000">0</p>
+        <p class="text-sm text-gray-400 mt-1">Homes Advised</p>
+      </div>
+      <div class="text-center reveal">
+        <p class="stat-counter text-4xl font-bold gradient-text" data-target="45">0</p>
+        <p class="text-sm text-gray-400 mt-1">Avg. % Bill Reduction</p>
+      </div>
+      <div class="text-center reveal">
+        <p class="stat-counter text-4xl font-bold gradient-text" data-prefix="Rs." data-suffix="L" data-target="2.4">0</p>
+        <p class="text-sm text-gray-400 mt-1">Avg. Annual Savings</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ FEATURES ═══════════════ -->
+<section id="features" class="py-24">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="text-center mb-16 reveal">
+      <span class="text-solar-400 text-sm font-semibold uppercase tracking-widest">Everything You Need</span>
+      <h2 class="mt-3 text-4xl lg:text-5xl font-display font-bold text-white">10 Powerful Features</h2>
+      <p class="mt-4 text-gray-400 max-w-2xl mx-auto">From appliance input to downloadable PDF reports — Solar Advisor covers every step of your solar journey.</p>
+    </div>
+    <div class="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+
+      <!-- Feature 1 -->
+      <div class="feature-card glass rounded-2xl p-6 card-hover cursor-default reveal">
+        <div class="feature-icon-wrap w-12 h-12 rounded-xl flex items-center justify-center mb-4">
+          <svg class="w-6 h-6 text-solar-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+        </div>
+        <h3 class="font-semibold text-white mb-2">Appliance Manager</h3>
+        <p class="text-sm text-gray-400 leading-relaxed">Add appliances with quantity, wattage & daily usage hours. Auto-calculates kWh consumption.</p>
+      </div>
+
+      <!-- Feature 2 -->
+      <div class="feature-card glass rounded-2xl p-6 card-hover cursor-default reveal">
+        <div class="feature-icon-wrap w-12 h-12 rounded-xl flex items-center justify-center mb-4">
+          <svg class="w-6 h-6 text-solar-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+        </div>
+        <h3 class="font-semibold text-white mb-2">kWh Calculator</h3>
+        <p class="text-sm text-gray-400 leading-relaxed">Precise daily & monthly energy consumption breakdown with peak vs. off-peak analysis.</p>
+      </div>
+
+      <!-- Feature 3 -->
+      <div class="feature-card glass rounded-2xl p-6 card-hover cursor-default reveal">
+        <div class="feature-icon-wrap w-12 h-12 rounded-xl flex items-center justify-center mb-4">
+          <svg class="w-6 h-6 text-solar-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+        </div>
+        <h3 class="font-semibold text-white mb-2">City Solar Data</h3>
+        <p class="text-sm text-gray-400 leading-relaxed">Live solar irradiance & Peak Sun Hours for 30+ Pakistani cities including Karachi, Lahore, Islamabad.</p>
+      </div>
+
+      <!-- Feature 4 -->
+      <div class="feature-card glass rounded-2xl p-6 card-hover cursor-default reveal">
+        <div class="feature-icon-wrap w-12 h-12 rounded-xl flex items-center justify-center mb-4">
+          <svg class="w-6 h-6 text-solar-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><circle cx="12" cy="12" r="4"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+        </div>
+        <h3 class="font-semibold text-white mb-2">System Sizing</h3>
+        <p class="text-sm text-gray-400 leading-relaxed">AI-recommended solar system size (kW) based on your load and city's irradiance data.</p>
+      </div>
+
+      <!-- Feature 5 -->
+      <div class="feature-card glass rounded-2xl p-6 card-hover cursor-default reveal">
+        <div class="feature-icon-wrap w-12 h-12 rounded-xl flex items-center justify-center mb-4">
+          <svg class="w-6 h-6 text-solar-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        </div>
+        <h3 class="font-semibold text-white mb-2">Cost Estimation</h3>
+        <p class="text-sm text-gray-400 leading-relaxed">Real-time Pakistani market prices for panels, inverters, and installation using 2024 rates.</p>
+      </div>
+
+      <!-- Feature 6 -->
+      <div class="feature-card glass rounded-2xl p-6 card-hover cursor-default reveal">
+        <div class="feature-icon-wrap w-12 h-12 rounded-xl flex items-center justify-center mb-4">
+          <svg class="w-6 h-6 text-solar-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+        </div>
+        <h3 class="font-semibold text-white mb-2">Savings & Payback</h3>
+        <p class="text-sm text-gray-400 leading-relaxed">Monthly savings projection vs. WAPDA bills and exact payback period calculation.</p>
+      </div>
+
+      <!-- Feature 7 -->
+      <div class="feature-card glass rounded-2xl p-6 card-hover cursor-default reveal">
+        <div class="feature-icon-wrap w-12 h-12 rounded-xl flex items-center justify-center mb-4">
+          <svg class="w-6 h-6 text-solar-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4"/></svg>
+        </div>
+        <h3 class="font-semibold text-white mb-2">Battery Backup</h3>
+        <p class="text-sm text-gray-400 leading-relaxed">Smart battery sizing recommendation based on your night load and loadshedding hours.</p>
+      </div>
+
+      <!-- Feature 8 -->
+      <div class="feature-card glass rounded-2xl p-6 card-hover cursor-default reveal">
+        <div class="feature-icon-wrap w-12 h-12 rounded-xl flex items-center justify-center mb-4">
+          <svg class="w-6 h-6 text-solar-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+        </div>
+        <h3 class="font-semibold text-white mb-2">Roof Feasibility</h3>
+        <p class="text-sm text-gray-400 leading-relaxed">Check if your roof area can fit the recommended solar system with panel layout preview.</p>
+      </div>
+
+      <!-- Feature 9 -->
+      <div class="feature-card glass rounded-2xl p-6 card-hover cursor-default reveal">
+        <div class="feature-icon-wrap w-12 h-12 rounded-xl flex items-center justify-center mb-4">
+          <svg class="w-6 h-6 text-solar-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17V7m0 10a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2h2a2 2 0 012 2m0 10a2 2 0 002 2h2a2 2 0 002-2M9 7a2 2 0 012-2h2a2 2 0 012 2m0 10V7m0 10a2 2 0 002 2h2a2 2 0 002-2V7a2 2 0 00-2-2h-2a2 2 0 00-2 2"/></svg>
+        </div>
+        <h3 class="font-semibold text-white mb-2">System Comparison</h3>
+        <p class="text-sm text-gray-400 leading-relaxed">Side-by-side compare 3kW vs 5kW vs 10kW systems on cost, savings, and ROI.</p>
+      </div>
+
+      <!-- Feature 10 -->
+      <div class="feature-card glass rounded-2xl p-6 card-hover cursor-default reveal col-span-1 sm:col-span-2 lg:col-span-1 xl:col-span-2">
+        <div class="feature-icon-wrap w-12 h-12 rounded-xl flex items-center justify-center mb-4">
+          <svg class="w-6 h-6 text-solar-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
+        </div>
+        <h3 class="font-semibold text-white mb-2">PDF Report Generator</h3>
+        <p class="text-sm text-gray-400 leading-relaxed">Download a professional branded PDF with your full solar plan — system specs, cost breakdown, savings chart, and recommendations. Share with installers instantly.</p>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ HOW IT WORKS ═══════════════ -->
+<section id="how-it-works" class="py-24 relative">
+  <div class="absolute inset-0 opacity-5" style="background:radial-gradient(ellipse at center,#f59e0b 0%,transparent 70%)"></div>
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="text-center mb-16 reveal">
+      <span class="text-solar-400 text-sm font-semibold uppercase tracking-widest">Simple Process</span>
+      <h2 class="mt-3 text-4xl lg:text-5xl font-display font-bold text-white">How It Works</h2>
+      <p class="mt-4 text-gray-400 max-w-2xl mx-auto">Get your complete solar plan in under 5 minutes — no technical knowledge required.</p>
+    </div>
+    <div class="relative">
+      <!-- Connector line -->
+      <div class="hidden lg:block absolute top-16 left-1/6 right-1/6 h-0.5 step-line z-0" style="left:16.67%;right:16.67%"></div>
+      <div class="grid lg:grid-cols-3 gap-8 relative z-10">
+
+        <div class="text-center reveal">
+          <div class="w-32 h-32 rounded-3xl glass border border-solar-500/30 flex flex-col items-center justify-center mx-auto mb-6 shadow-2xl shadow-solar-500/10">
+            <span class="text-4xl font-display font-bold gradient-text">01</span>
+            <svg class="w-8 h-8 text-solar-400 mt-2" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m3 8H9m3 4H9"/></svg>
+          </div>
+          <h3 class="text-xl font-display font-bold text-white mb-3">Enter Appliances</h3>
+          <p class="text-gray-400 text-sm leading-relaxed">Add your home appliances — AC, fridge, fans, lights. Set quantity, wattage, and daily usage hours.</p>
+        </div>
+
+        <div class="text-center reveal">
+          <div class="w-32 h-32 rounded-3xl glass border border-flame-500/30 flex flex-col items-center justify-center mx-auto mb-6 shadow-2xl shadow-flame-500/10">
+            <span class="text-4xl font-display font-bold" style="background:linear-gradient(135deg,#f97316,#ea580c);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text">02</span>
+            <svg class="w-8 h-8 text-flame-400 mt-2" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/></svg>
+          </div>
+          <h3 class="text-xl font-display font-bold text-white mb-3">Select Your City</h3>
+          <p class="text-gray-400 text-sm leading-relaxed">Choose from 30+ cities. We automatically fetch Peak Sun Hours and solar irradiance for your location.</p>
+        </div>
+
+        <div class="text-center reveal">
+          <div class="w-32 h-32 rounded-3xl glass border border-blue-500/30 flex flex-col items-center justify-center mx-auto mb-6 shadow-2xl shadow-blue-500/10">
+            <span class="text-4xl font-display font-bold gradient-text-blue">03</span>
+            <svg class="w-8 h-8 text-blue-400 mt-2" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+          </div>
+          <h3 class="text-xl font-display font-bold text-white mb-3">Get Your Solar Plan</h3>
+          <p class="text-gray-400 text-sm leading-relaxed">Receive complete system sizing, cost breakdown, monthly savings, payback period, and downloadable PDF.</p>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ CITY SELECTOR PREVIEW ═══════════════ -->
+<section id="cities" class="py-24 border-y border-white/5">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="grid lg:grid-cols-2 gap-16 items-center">
+      <div class="reveal">
+        <span class="text-solar-400 text-sm font-semibold uppercase tracking-widest">Coverage</span>
+        <h2 class="mt-3 text-4xl font-display font-bold text-white">Solar Data for Every Major City</h2>
+        <p class="mt-4 text-gray-400 leading-relaxed">We've mapped Peak Sun Hours (PSH) and solar irradiance for 30+ cities across Pakistan — from sunny Karachi to highland Quetta.</p>
+        <div id="cityInfo" class="mt-6 glass rounded-2xl p-5 border border-solar-500/20">
+          <div class="flex items-center justify-between mb-3">
+            <h4 class="font-semibold text-white" id="cityName">Karachi</h4>
+            <span class="text-xs px-2 py-1 rounded-full bg-solar-500/20 text-solar-400">Sindh</span>
+          </div>
+          <div class="grid grid-cols-3 gap-4">
+            <div><p class="text-xs text-gray-400">Peak Sun Hours</p><p class="text-xl font-display font-bold gradient-text" id="cityPSH">5.8</p></div>
+            <div><p class="text-xs text-gray-400">Irradiance</p><p class="text-xl font-display font-bold gradient-text" id="cityIrr">5.2</p></div>
+            <div><p class="text-xs text-gray-400">Ideal for</p><p class="text-xl font-display font-bold text-green-400" id="cityIdeal">3-10kW</p></div>
+          </div>
+        </div>
+      </div>
+      <div class="reveal">
+        <div class="flex flex-wrap gap-2">
+          <button onclick="setCity('Karachi','5.8','5.2','3-10kW','Sindh')" class="city-tag px-3 py-1.5 rounded-full glass text-sm text-gray-300 border border-white/10">Karachi</button>
+          <button onclick="setCity('Lahore','4.6','4.2','3-8kW','Punjab')" class="city-tag px-3 py-1.5 rounded-full glass text-sm text-gray-300 border border-white/10">Lahore</button>
+          <button onclick="setCity('Islamabad','4.4','4.0','3-7kW','Federal')" class="city-tag px-3 py-1.5 rounded-full glass text-sm text-gray-300 border border-white/10">Islamabad</button>
+          <button onclick="setCity('Quetta','6.1','5.8','5-15kW','Balochistan')" class="city-tag px-3 py-1.5 rounded-full glass text-sm text-gray-300 border border-white/10">Quetta</button>
+          <button onclick="setCity('Multan','5.5','5.0','4-12kW','Punjab')" class="city-tag px-3 py-1.5 rounded-full glass text-sm text-gray-300 border border-white/10">Multan</button>
+          <button onclick="setCity('Peshawar','4.8','4.4','3-8kW','KPK')" class="city-tag px-3 py-1.5 rounded-full glass text-sm text-gray-300 border border-white/10">Peshawar</button>
+          <button onclick="setCity('Faisalabad','4.9','4.6','3-9kW','Punjab')" class="city-tag px-3 py-1.5 rounded-full glass text-sm text-gray-300 border border-white/10">Faisalabad</button>
+          <button onclick="setCity('Hyderabad','5.7','5.1','4-10kW','Sindh')" class="city-tag px-3 py-1.5 rounded-full glass text-sm text-gray-300 border border-white/10">Hyderabad</button>
+          <button onclick="setCity('Sukkur','6.0','5.6','5-12kW','Sindh')" class="city-tag px-3 py-1.5 rounded-full glass text-sm text-gray-300 border border-white/10">Sukkur</button>
+          <button onclick="setCity('Rawalpindi','4.4','4.1','3-7kW','Punjab')" class="city-tag px-3 py-1.5 rounded-full glass text-sm text-gray-300 border border-white/10">Rawalpindi</button>
+          <button onclick="setCity('Bahawalpur','5.8','5.3','4-12kW','Punjab')" class="city-tag px-3 py-1.5 rounded-full glass text-sm text-gray-300 border border-white/10">Bahawalpur</button>
+          <button onclick="setCity('Gwadar','5.9','5.5','5-15kW','Balochistan')" class="city-tag px-3 py-1.5 rounded-full glass text-sm text-gray-300 border border-white/10">Gwadar</button>
+          <button onclick="setCity('Sialkot','4.5','4.1','3-8kW','Punjab')" class="city-tag px-3 py-1.5 rounded-full glass text-sm text-gray-300 border border-white/10">Sialkot</button>
+          <button onclick="setCity('Muzaffarabad','4.2','3.9','2-6kW','AJK')" class="city-tag px-3 py-1.5 rounded-full glass text-sm text-gray-300 border border-white/10">Muzaffarabad</button>
+          <button onclick="setCity('Abbottabad','4.3','4.0','3-7kW','KPK')" class="city-tag px-3 py-1.5 rounded-full glass text-sm text-gray-300 border border-white/10">Abbottabad</button>
+          <button class="city-tag px-3 py-1.5 rounded-full glass text-sm text-gray-500 border border-white/10 cursor-default">+15 more...</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ DASHBOARD PREVIEW ═══════════════ -->
+<section id="dashboard" class="py-24">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="text-center mb-12 reveal">
+      <span class="text-solar-400 text-sm font-semibold uppercase tracking-widest">Live Dashboard</span>
+      <h2 class="mt-3 text-4xl lg:text-5xl font-display font-bold text-white">Everything at a Glance</h2>
+      <p class="mt-4 text-gray-400">Interactive charts, real-time calculations, and a clean layout for decision making.</p>
+    </div>
+    <!-- Dashboard UI mockup -->
+    <div class="rounded-3xl overflow-hidden border border-white/10 shadow-2xl shadow-black/50 reveal" style="background:#0d1929">
+      <!-- Title bar -->
+      <div class="flex items-center gap-2 px-4 py-3 border-b border-white/10" style="background:#0a1220">
+        <span class="w-3 h-3 rounded-full bg-red-500"></span>
+        <span class="w-3 h-3 rounded-full bg-yellow-500"></span>
+        <span class="w-3 h-3 rounded-full bg-green-500"></span>
+        <span class="ml-4 text-xs text-gray-500">app.solar-advisor.pk/dashboard</span>
+      </div>
+      <div class="flex h-auto lg:h-[520px]">
+        <!-- Sidebar -->
+        <div class="hidden lg:flex flex-col w-56 border-r border-white/5 py-4" style="background:#0a1220">
+          <div class="px-4 mb-6">
+            <div class="flex items-center gap-2">
+              <div class="w-7 h-7 rounded-lg bg-gradient-to-br from-solar-500 to-flame-500 flex items-center justify-center">
+                <svg class="w-4 h-4 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/></svg>
+              </div>
+              <span class="text-sm font-display font-bold text-white">SolarAdvisor</span>
+            </div>
+          </div>
+          <nav class="flex-1 px-2 space-y-1">
+            <a class="flex items-center gap-3 px-3 py-2.5 rounded-xl bg-solar-500/10 border border-solar-500/20 text-solar-400 text-xs font-medium cursor-pointer">
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+              Dashboard
+            </a>
+            <a class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-gray-400 hover:bg-white/5 text-xs font-medium cursor-pointer transition-colors">
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2"/></svg>
+              Appliances
+            </a>
+            <a class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-gray-400 hover:bg-white/5 text-xs font-medium cursor-pointer transition-colors">
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><circle cx="12" cy="12" r="4"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2"/></svg>
+              Solar Calculator
+            </a>
+            <a class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-gray-400 hover:bg-white/5 text-xs font-medium cursor-pointer transition-colors">
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8V7m0 9v1"/></svg>
+              Cost Estimate
+            </a>
+            <a class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-gray-400 hover:bg-white/5 text-xs font-medium cursor-pointer transition-colors">
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7"/></svg>
+              Battery Backup
+            </a>
+            <a class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-gray-400 hover:bg-white/5 text-xs font-medium cursor-pointer transition-colors">
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586l5.414 5.414V19a2 2 0 01-2 2z"/></svg>
+              Reports
+            </a>
+          </nav>
+          <div class="px-2 mt-4">
+            <a class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-gray-400 hover:bg-white/5 text-xs font-medium cursor-pointer transition-colors">
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37a1.724 1.724 0 002.572-1.065z"/></svg>
+              Settings
+            </a>
+          </div>
+        </div>
+        <!-- Main content -->
+        <div class="flex-1 p-5 overflow-auto">
+          <div class="flex items-center justify-between mb-5">
+            <div>
+              <h3 class="text-sm font-semibold text-white">My Solar Dashboard</h3>
+              <p class="text-xs text-gray-400">Karachi · 5 kW System · Last updated: Today</p>
+            </div>
+            <button class="px-3 py-1.5 rounded-lg bg-gradient-to-r from-solar-500 to-flame-500 text-xs font-semibold text-white cursor-pointer">Download PDF</button>
+          </div>
+          <!-- KPI Cards -->
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-5">
+            <div class="rounded-xl p-3" style="background:rgba(245,158,11,0.1);border:1px solid rgba(245,158,11,0.2)">
+              <p class="text-xs text-gray-400">Daily Consumption</p>
+              <p class="text-xl font-display font-bold text-solar-400">22.4 kWh</p>
+              <p class="text-xs text-green-400 mt-1">↑ Solar covers 85%</p>
+            </div>
+            <div class="rounded-xl p-3" style="background:rgba(249,115,22,0.1);border:1px solid rgba(249,115,22,0.2)">
+              <p class="text-xs text-gray-400">Monthly Saving</p>
+              <p class="text-xl font-display font-bold text-flame-400">Rs.18,500</p>
+              <p class="text-xs text-green-400 mt-1">vs Rs.31,200 bill</p>
+            </div>
+            <div class="rounded-xl p-3" style="background:rgba(59,130,246,0.1);border:1px solid rgba(59,130,246,0.2)">
+              <p class="text-xs text-gray-400">System Size</p>
+              <p class="text-xl font-display font-bold text-blue-400">5 kW</p>
+              <p class="text-xs text-gray-400 mt-1">10 × 500W panels</p>
+            </div>
+            <div class="rounded-xl p-3" style="background:rgba(34,197,94,0.1);border:1px solid rgba(34,197,94,0.2)">
+              <p class="text-xs text-gray-400">Payback Period</p>
+              <p class="text-xl font-display font-bold text-green-400">4.2 yrs</p>
+              <p class="text-xs text-gray-400 mt-1">Cost: Rs.8.5L</p>
+            </div>
+          </div>
+          <!-- Chart row -->
+          <div class="grid lg:grid-cols-2 gap-4">
+            <!-- Bar chart -->
+            <div class="rounded-xl p-4" style="background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.07)">
+              <p class="text-xs font-semibold text-white mb-3">Monthly kWh Consumption</p>
+              <div class="flex items-end gap-1.5 h-24">
+                <div class="flex-1 flex flex-col items-center gap-1"><div class="w-full rounded-t" style="height:55%;background:linear-gradient(180deg,#f59e0b,#d97706)"></div><span class="text-xs text-gray-500">J</span></div>
+                <div class="flex-1 flex flex-col items-center gap-1"><div class="w-full rounded-t" style="height:62%;background:linear-gradient(180deg,#f59e0b,#d97706)"></div><span class="text-xs text-gray-500">F</span></div>
+                <div class="flex-1 flex flex-col items-center gap-1"><div class="w-full rounded-t" style="height:70%;background:linear-gradient(180deg,#f59e0b,#d97706)"></div><span class="text-xs text-gray-500">M</span></div>
+                <div class="flex-1 flex flex-col items-center gap-1"><div class="w-full rounded-t" style="height:85%;background:linear-gradient(180deg,#fb923c,#ea580c)"></div><span class="text-xs text-gray-500">A</span></div>
+                <div class="flex-1 flex flex-col items-center gap-1"><div class="w-full rounded-t" style="height:100%;background:linear-gradient(180deg,#f97316,#c2410c)"></div><span class="text-xs text-gray-500">M</span></div>
+                <div class="flex-1 flex flex-col items-center gap-1"><div class="w-full rounded-t" style="height:95%;background:linear-gradient(180deg,#f97316,#c2410c)"></div><span class="text-xs text-gray-500">J</span></div>
+                <div class="flex-1 flex flex-col items-center gap-1"><div class="w-full rounded-t" style="height:98%;background:linear-gradient(180deg,#f97316,#c2410c)"></div><span class="text-xs text-gray-500">J</span></div>
+                <div class="flex-1 flex flex-col items-center gap-1"><div class="w-full rounded-t" style="height:90%;background:linear-gradient(180deg,#fb923c,#ea580c)"></div><span class="text-xs text-gray-500">A</span></div>
+                <div class="flex-1 flex flex-col items-center gap-1"><div class="w-full rounded-t" style="height:75%;background:linear-gradient(180deg,#f59e0b,#d97706)"></div><span class="text-xs text-gray-500">S</span></div>
+                <div class="flex-1 flex flex-col items-center gap-1"><div class="w-full rounded-t" style="height:65%;background:linear-gradient(180deg,#f59e0b,#d97706)"></div><span class="text-xs text-gray-500">O</span></div>
+                <div class="flex-1 flex flex-col items-center gap-1"><div class="w-full rounded-t" style="height:50%;background:linear-gradient(180deg,#f59e0b,#d97706)"></div><span class="text-xs text-gray-500">N</span></div>
+                <div class="flex-1 flex flex-col items-center gap-1"><div class="w-full rounded-t" style="height:45%;background:linear-gradient(180deg,#f59e0b,#d97706)"></div><span class="text-xs text-gray-500">D</span></div>
+              </div>
+            </div>
+            <!-- Savings line -->
+            <div class="rounded-xl p-4" style="background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.07)">
+              <p class="text-xs font-semibold text-white mb-3">Savings vs Grid Bill (Rs.)</p>
+              <svg viewBox="0 0 200 80" class="w-full h-20">
+                <defs>
+                  <linearGradient id="lineGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#f59e0b" stop-opacity="0.3"/><stop offset="100%" stop-color="#f59e0b" stop-opacity="0"/></linearGradient>
+                  <linearGradient id="lineGrad2" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#3b82f6" stop-opacity="0.3"/><stop offset="100%" stop-color="#3b82f6" stop-opacity="0"/></linearGradient>
+                </defs>
+                <!-- Grid bills (high) -->
+                <path d="M0,60 L16.7,55 L33.3,50 L50,40 L66.7,35 L83.3,30 L100,28 L116.7,32 L133.3,38 L150,45 L166.7,52 L183.3,58 L200,62" fill="none" stroke="#3b82f6" stroke-width="1.5"/>
+                <!-- Solar savings (low cost) -->
+                <path d="M0,72 L16.7,70 L33.3,68 L50,65 L66.7,62 L83.3,60 L100,59 L116.7,61 L133.3,64 L150,67 L166.7,70 L183.3,72 L200,73" fill="none" stroke="#f59e0b" stroke-width="1.5"/>
+                <circle cx="100" cy="28" r="2" fill="#3b82f6"/>
+                <circle cx="100" cy="59" r="2" fill="#f59e0b"/>
+              </svg>
+              <div class="flex gap-4 mt-1">
+                <div class="flex items-center gap-1.5"><span class="w-3 h-0.5 bg-blue-400 inline-block"></span><span class="text-xs text-gray-400">Grid Bill</span></div>
+                <div class="flex items-center gap-1.5"><span class="w-3 h-0.5 bg-solar-400 inline-block"></span><span class="text-xs text-gray-400">With Solar</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ TESTIMONIALS ═══════════════ -->
+<section id="testimonials" class="py-24">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="text-center mb-16 reveal">
+      <span class="text-solar-400 text-sm font-semibold uppercase tracking-widest">Success Stories</span>
+      <h2 class="mt-3 text-4xl font-display font-bold text-white">Trusted by Homeowners Across Pakistan</h2>
+    </div>
+    <div class="grid md:grid-cols-3 gap-6">
+
+      <div class="testimonial-card glass rounded-2xl p-6 reveal">
+        <div class="flex gap-1 mb-4">
+          <svg class="w-4 h-4 text-solar-400" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+          <svg class="w-4 h-4 text-solar-400" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+          <svg class="w-4 h-4 text-solar-400" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+          <svg class="w-4 h-4 text-solar-400" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+          <svg class="w-4 h-4 text-solar-400" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+        </div>
+        <p class="text-gray-300 text-sm leading-relaxed mb-5">"Solar Advisor saved me hours of research. I entered my 5 appliances, selected Lahore, and got a complete 5kW system plan with installer quotes in minutes. My electricity bill dropped from Rs.28,000 to Rs.4,000!"</p>
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-full bg-gradient-to-br from-solar-500 to-flame-500 flex items-center justify-center text-white font-bold text-sm">AK</div>
+          <div><p class="text-sm font-semibold text-white">Ahmed Khan</p><p class="text-xs text-gray-400">Lahore, Punjab</p></div>
+        </div>
+      </div>
+
+      <div class="testimonial-card glass rounded-2xl p-6 reveal">
+        <div class="flex gap-1 mb-4">
+          <svg class="w-4 h-4 text-solar-400" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+          <svg class="w-4 h-4 text-solar-400" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+          <svg class="w-4 h-4 text-solar-400" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+          <svg class="w-4 h-4 text-solar-400" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+          <svg class="w-4 h-4 text-solar-400" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+        </div>
+        <p class="text-gray-300 text-sm leading-relaxed mb-5">"The battery backup feature is a game changer. In Karachi we get 6-8 hours of loadshedding — Solar Advisor calculated exactly how many batteries I needed for my night load. The PDF report was professional enough to show my installer."</p>
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-full bg-gradient-to-br from-blue-500 to-navy-600 flex items-center justify-center text-white font-bold text-sm">SR</div>
+          <div><p class="text-sm font-semibold text-white">Sara Raza</p><p class="text-xs text-gray-400">Karachi, Sindh</p></div>
+        </div>
+      </div>
+
+      <div class="testimonial-card glass rounded-2xl p-6 reveal">
+        <div class="flex gap-1 mb-4">
+          <svg class="w-4 h-4 text-solar-400" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+          <svg class="w-4 h-4 text-solar-400" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+          <svg class="w-4 h-4 text-solar-400" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+          <svg class="w-4 h-4 text-solar-400" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+          <svg class="w-4 h-4 text-solar-400" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+        </div>
+        <p class="text-gray-300 text-sm leading-relaxed mb-5">"I compared the 3kW vs 5kW vs 10kW options side by side. The 5kW hit the sweet spot for our house. Already recovered 30% of investment in 18 months. The payback period calculator was spot on."</p>
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-full bg-gradient-to-br from-green-500 to-emerald-600 flex items-center justify-center text-white font-bold text-sm">MF</div>
+          <div><p class="text-sm font-semibold text-white">Muhammad Farooq</p><p class="text-xs text-gray-400">Islamabad, Federal</p></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ CTA ═══════════════ -->
+<section id="cta" class="py-24">
+  <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+    <div class="glass rounded-3xl p-12 border border-solar-500/20 relative overflow-hidden reveal">
+      <div class="absolute inset-0 opacity-10" style="background:radial-gradient(ellipse at center,#f59e0b 0%,transparent 70%)"></div>
+      <div class="relative z-10">
+        <span class="text-solar-400 text-sm font-semibold uppercase tracking-widest">Start Today — It's Free</span>
+        <h2 class="mt-4 text-4xl lg:text-5xl font-display font-bold text-white leading-tight">Ready to Go Solar?</h2>
+        <p class="mt-4 text-gray-400 text-lg max-w-2xl mx-auto">Join thousands of Pakistani homeowners who've already reduced their electricity bills by up to 90% with data-driven solar planning.</p>
+        <div class="mt-8 flex flex-col sm:flex-row gap-4 justify-center">
+          <a href="register.html" class="px-10 py-4 rounded-2xl bg-gradient-to-r from-solar-500 to-flame-500 text-white font-bold text-lg hover:opacity-90 transition-all shadow-2xl shadow-solar-500/30 cursor-pointer">
+            Start Planning Free
+          </a>
+          <a href="dashboard.html" class="px-10 py-4 rounded-2xl glass border border-white/20 text-white font-bold text-lg hover:bg-white/10 transition-all cursor-pointer">
+            View Dashboard Demo
+          </a>
+        </div>
+        <p class="mt-6 text-sm text-gray-500">No signup required to explore · PDF download in Pro plan · Built for Pakistan</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ FOOTER ═══════════════ -->
+<footer class="py-12 border-t border-white/5">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="grid md:grid-cols-4 gap-8 mb-10">
+      <div class="md:col-span-2">
+        <div class="flex items-center gap-3 mb-4">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-solar-500 to-flame-500 flex items-center justify-center shadow-lg">
+            <svg class="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+          </div>
+          <span class="font-display font-bold text-xl text-white">Solar<span class="gradient-text">Advisor</span></span>
+        </div>
+        <p class="text-gray-400 text-sm leading-relaxed max-w-xs">Intelligent solar energy planning for Pakistani homeowners. Data-driven recommendations for your city, load, and budget.</p>
+        <p class="mt-4 text-xs text-gray-500">Final Year Project · Computer Science · 2025</p>
+      </div>
+      <div>
+        <h4 class="text-sm font-semibold text-white mb-4">Product</h4>
+        <ul class="space-y-2 text-sm text-gray-400">
+          <li><a href="#features" class="hover:text-solar-400 transition-colors cursor-pointer">Features</a></li>
+          <li><a href="#how-it-works" class="hover:text-solar-400 transition-colors cursor-pointer">How It Works</a></li>
+          <li><a href="dashboard.html" class="hover:text-solar-400 transition-colors cursor-pointer">Dashboard</a></li>
+          <li><a href="register.html" class="hover:text-solar-400 transition-colors cursor-pointer">Get Started</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4 class="text-sm font-semibold text-white mb-4">Coverage</h4>
+        <ul class="space-y-2 text-sm text-gray-400">
+          <li class="hover:text-solar-400 transition-colors cursor-pointer">Karachi · Lahore · Islamabad</li>
+          <li class="hover:text-solar-400 transition-colors cursor-pointer">Quetta · Multan · Peshawar</li>
+          <li class="hover:text-solar-400 transition-colors cursor-pointer">Faisalabad · Hyderabad</li>
+          <li class="hover:text-solar-400 transition-colors cursor-pointer">30+ cities across Pakistan</li>
+        </ul>
+      </div>
+    </div>
+    <div class="border-t border-white/5 pt-8 flex flex-col md:flex-row items-center justify-between gap-4">
+      <p class="text-xs text-gray-500">© 2025 Solar Advisor. Built as Final Year Project for residential solar planning in Pakistan.</p>
+      <div class="flex gap-2">
+        <span class="px-3 py-1 rounded-full glass text-xs text-gray-400 border border-white/10">FastAPI Backend</span>
+        <span class="px-3 py-1 rounded-full glass text-xs text-gray-400 border border-white/10">React Frontend</span>
+        <span class="px-3 py-1 rounded-full glass text-xs text-gray-400 border border-white/10">PostgreSQL</span>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<!-- MVC: Navbar component (View) -->
+<script src="js/components/navbar.js"></script>
+<script>
+/* ═══════════════════════════════════════════
+   LANDING PAGE CONTROLLER
+   ═══════════════════════════════════════════ */
+
+// ── Mount shared navbar component ──────────
+SA.Navbar.mount('#sa-navbar-root');
+
+// ── Reveal on scroll (via SAApp helper) ────
+SAApp.initReveal('.reveal');
+
+// ── Animated stat counters ─────────────────
+(function initCounters() {
+  const obs = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (!e.isIntersecting) return;
+      const el     = e.target;
+      const target = parseFloat(el.dataset.target);
+      const prefix = el.dataset.prefix || '';
+      const suffix = el.dataset.suffix || '';
+      const isFloat = target % 1 !== 0;
+      let start = 0;
+      const duration = 2000, step = 16;
+      const inc = target / (duration / step);
+      const timer = setInterval(() => {
+        start = Math.min(start + inc, target);
+        el.textContent = prefix + (isFloat ? start.toFixed(1) : Math.floor(start)) + suffix;
+        if (start >= target) clearInterval(timer);
+      }, step);
+      obs.unobserve(el);
+    });
+  }, { threshold: 0.5 });
+  document.querySelectorAll('.stat-counter').forEach(c => obs.observe(c));
+})();
+
+// ── City selector (View controller) ────────
+function setCity(name, psh, irr, ideal, province) {
+  document.getElementById('cityName').textContent  = name;
+  document.getElementById('cityPSH').textContent   = psh;
+  document.getElementById('cityIrr').textContent   = irr;
+  document.getElementById('cityIdeal').textContent = ideal;
+  const prov = document.querySelector('#cityInfo span');
+  if (prov) prov.textContent = province;
+  // Persist selection to UserModel
+  SA.UserModel.setCity(name);
+}
+</script>
+</body>
+</html>

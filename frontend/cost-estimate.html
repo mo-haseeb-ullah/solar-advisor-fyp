@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Cost Estimate — Solar Advisor</title>
+
+  <!-- ── Google Fonts ── -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+
+  <!-- ── Tailwind CDN + project colour tokens ── -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            solar: { 400: '#fbbf24', 500: '#f59e0b', 600: '#d97706' },
+            flame: { 400: '#fb923c', 500: '#f97316', 600: '#ea580c' },
+            navy:  { 900: '#0f172a', 950: '#060d1a' },
+          },
+          fontFamily: {
+            sans:    ['Inter', 'sans-serif'],
+            display: ['Space Grotesk', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <!-- ── Shared design system ── -->
+  <link rel="stylesheet" href="css/shared.css"/>
+
+  <!-- ── Page-specific styles (comp-card, cost table, EMI, packages) ── -->
+  <link rel="stylesheet" href="css/pages/cost-estimate.css"/>
+
+  <!-- ── Model → App → Sidebar → Components (load order matters) ── -->
+  <script src="js/model.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/components/sidebar.js"></script>
+  <script src="js/components/netmeter.js"></script>
+  <!-- ── API service — backend integration (Phase 3) ── -->
+  <script src="js/api.js"></script>
+</head>
+
+<body>
+
+  <!-- Sidebar injected by SA.Sidebar.mount() in the controller -->
+  <div id="sa-sidebar-root"></div>
+
+  <!-- ══════════════════════════════════════════════════
+       MAIN CONTENT
+  ══════════════════════════════════════════════════ -->
+  <div class="sa-main">
+
+    <!-- ── Page top bar ── -->
+    <div class="sa-topbar">
+      <div class="sa-topbar__left">
+        <button class="sa-mob-menu-btn" onclick="SA.Sidebar.open()" aria-label="Open navigation">
+          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+          </svg>
+        </button>
+        <div>
+          <h1 class="sa-page-title">Cost Estimate</h1>
+          <!-- Updated dynamically by recalculate() -->
+          <p class="sa-page-subtitle" id="subTitle">Pakistani market prices for panels, inverter &amp; installation</p>
+        </div>
+      </div>
+      <div class="sa-topbar__right">
+        <a href="solar-calculator.html" class="sa-btn-ghost sa-btn-sm flex items-center gap-2">
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 17l-5-5m0 0l5-5m-5 5h12"/>
+          </svg>
+          Solar Calculator
+        </a>
+        <button onclick="window.print()" class="sa-btn-primary sa-btn-sm flex items-center gap-2">
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                  d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"/>
+          </svg>
+          Export PDF
+        </button>
+      </div>
+    </div><!-- /sa-topbar -->
+
+    <!-- ── No-appliances banner ──
+         Shown when no appliances saved; uses estimated load for ROI.
+         Toggled by recalculate() in the controller. -->
+    <div id="noBanner"
+         class="hidden card p-5 mb-6 flex items-center gap-4"
+         style="border-color:rgba(245,158,11,.2);background:rgba(245,158,11,.04)">
+      <div class="w-10 h-10 rounded-xl bg-solar-500/15 flex items-center justify-center flex-shrink-0">
+        <svg class="w-5 h-5 text-solar-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+        </svg>
+      </div>
+      <div class="flex-1 min-w-0">
+        <p class="text-sm font-semibold text-white">ROI uses estimated load</p>
+        <p class="text-xs text-gray-400 mt-0.5">
+          <a href="appliances.html" class="text-solar-400 underline">Add your appliances</a>
+          for accurate monthly saving and payback calculations.
+        </p>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════════════
+         TWO-COLUMN LAYOUT
+         Left (xl:col-span-2) — presets, config, cards, table
+         Right (1 col)        — total, ROI, EMI, next steps
+    ══════════════════════════════════════════════════ -->
+    <div class="grid xl:grid-cols-3 gap-6">
+
+      <!-- ── LEFT COLUMN ── -->
+      <div class="xl:col-span-2 space-y-6">
+
+        <!-- ── QUICK PACKAGE PRESETS ──
+             Three buttons that set both panel + inverter tier at once.
+             applyPackage() is defined in the controller. -->
+        <div class="card p-4">
+          <p class="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-3">Quick Package Select</p>
+          <div class="flex gap-3">
+
+            <button id="pkg-economy" class="pkg-btn" onclick="applyPackage('economy')">
+              <div class="w-8 h-8 rounded-lg flex items-center justify-center mb-1"
+                   style="background:rgba(34,197,94,.12);border:1px solid rgba(34,197,94,.2)">
+                <svg class="w-4 h-4 text-green-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8V7m0 9v1"/>
+                </svg>
+              </div>
+              <span class="pkg-btn__label">Economy</span>
+              <span class="pkg-btn__price">Generic + Local inverter</span>
+            </button>
+
+            <button id="pkg-standard" class="pkg-btn" onclick="applyPackage('standard')">
+              <div class="w-8 h-8 rounded-lg flex items-center justify-center mb-1"
+                   style="background:rgba(245,158,11,.12);border:1px solid rgba(245,158,11,.2)">
+                <svg class="w-4 h-4 text-solar-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z"/>
+                </svg>
+              </div>
+              <span class="pkg-btn__label">Standard</span>
+              <span class="pkg-btn__price">Tier-1 + Growatt</span>
+            </button>
+
+            <button id="pkg-premium" class="pkg-btn" onclick="applyPackage('premium')">
+              <div class="w-8 h-8 rounded-lg flex items-center justify-center mb-1"
+                   style="background:rgba(139,92,246,.12);border:1px solid rgba(139,92,246,.2)">
+                <svg class="w-4 h-4 text-purple-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M5 3l14 9-14 9V3z"/>
+                </svg>
+              </div>
+              <span class="pkg-btn__label">Premium</span>
+              <span class="pkg-btn__price">TOPCon + Huawei AI</span>
+            </button>
+
+          </div>
+        </div><!-- /presets -->
+
+        <!-- ── SYSTEM CONFIGURATION ── -->
+        <div class="card p-6">
+          <h2 class="font-display font-semibold text-white mb-4 flex items-center gap-2">
+            <div class="w-7 h-7 rounded-lg bg-solar-500/15 border border-solar-500/25 flex items-center justify-center">
+              <svg class="w-3.5 h-3.5 text-solar-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                      d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/>
+              </svg>
+            </div>
+            System Configuration
+          </h2>
+
+          <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+
+            <div>
+              <label class="block text-sm font-medium text-gray-300 mb-1.5">System Size</label>
+              <!-- Seeded from appliance data by init(); onchange fires recalculate() -->
+              <select id="systemKw" class="field" onchange="recalculate()">
+                <option value="3">3 kW</option>
+                <option value="5" selected>5 kW</option>
+                <option value="8">8 kW</option>
+                <option value="10">10 kW</option>
+                <option value="15">15 kW</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-sm font-medium text-gray-300 mb-1.5">Your City</label>
+              <select id="citySelect" class="field" onchange="recalculate()">
+                <option value="Karachi"    data-psh="5.8">Karachi (5.8 PSH)</option>
+                <option value="Lahore"     data-psh="4.6">Lahore (4.6 PSH)</option>
+                <option value="Islamabad"  data-psh="4.4">Islamabad (4.4 PSH)</option>
+                <option value="Quetta"     data-psh="6.1">Quetta (6.1 PSH)</option>
+                <option value="Multan"     data-psh="5.5">Multan (5.5 PSH)</option>
+                <option value="Peshawar"   data-psh="4.8">Peshawar (4.8 PSH)</option>
+                <option value="Faisalabad" data-psh="4.9">Faisalabad (4.9 PSH)</option>
+                <option value="Hyderabad"  data-psh="5.7">Hyderabad (5.7 PSH)</option>
+                <option value="Sukkur"     data-psh="6.0">Sukkur (6.0 PSH)</option>
+                <option value="Rawalpindi" data-psh="4.4">Rawalpindi (4.4 PSH)</option>
+                <option value="Bahawalpur" data-psh="5.8">Bahawalpur (5.8 PSH)</option>
+                <option value="Gwadar"     data-psh="5.9">Gwadar (5.9 PSH)</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-sm font-medium text-gray-300 mb-1.5">Mounting Structure</label>
+              <select id="mountingType" class="field" onchange="recalculate()">
+                <option value="basic">Basic Galvanized (Rs.10K/kW)</option>
+                <option value="anodized" selected>Anodized Aluminum (Rs.15K/kW)</option>
+                <option value="premium">Premium Adjustable (Rs.22K/kW)</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-sm font-medium text-gray-300 mb-2">Net Metering</label>
+              <!-- Toggle — includes DISCO net metering fee in cost table -->
+              <label class="toggle-wrap">
+                <span class="toggle-input">
+                  <input type="checkbox" id="toggleNetMetering" checked onchange="recalculate()"/>
+                  <span class="toggle-slider"></span>
+                </span>
+                <span class="text-sm text-gray-300">Include fee</span>
+                <span class="text-xs text-gray-500 ml-1">(Rs.35K)</span>
+              </label>
+            </div>
+
+          </div>
+        </div><!-- /config -->
+
+        <!-- ── PANEL BRAND CARDS (21st.dev Integrations pattern) ──
+             4 cards in a 2×2 grid (sm:grid-cols-2).
+             Injected by renderPanelCards(); click → selectPanel(). -->
+        <div>
+          <div class="flex items-center justify-between mb-3">
+            <div>
+              <h2 class="font-display font-semibold text-white">Solar Panels</h2>
+              <p class="text-xs text-gray-400 mt-0.5">Select brand tier · prices based on 2024–25 Pakistani market</p>
+            </div>
+            <span class="badge badge-rec">Click to select</span>
+          </div>
+          <!-- sm:grid-cols-2 matches the 21st.dev integrations grid -->
+          <div class="grid gap-3 sm:grid-cols-2" id="panelCards"></div>
+        </div>
+
+        <!-- ── INVERTER BRAND CARDS (21st.dev Integrations pattern) ──
+             4 cards in a 2×2 grid.
+             Injected by renderInverterCards(); click → selectInverter(). -->
+        <div>
+          <div class="flex items-center justify-between mb-3">
+            <div>
+              <h2 class="font-display font-semibold text-white">Inverter</h2>
+              <p class="text-xs text-gray-400 mt-0.5">On-grid, hybrid, and smart inverter options</p>
+            </div>
+            <span class="badge badge-rec">Click to select</span>
+          </div>
+          <div class="grid gap-3 sm:grid-cols-2" id="inverterCards"></div>
+        </div>
+
+        <!-- ── DETAILED COST BREAKDOWN TABLE ──
+             Line items for every cost component.
+             Injected by renderCostTable(). -->
+        <div class="card p-6 slide-in">
+          <h2 class="font-display font-semibold text-white mb-5 flex items-center gap-2">
+            <svg class="w-4 h-4 text-solar-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 11h.01M12 11h.01M15 11h.01
+                       M4 20h16a2 2 0 002-2V6a2 2 0 00-2-2H4a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+            </svg>
+            Itemised Cost Breakdown
+          </h2>
+
+          <!-- Column headers -->
+          <div class="cost-row" style="border-bottom:1px solid rgba(255,255,255,.08);padding-bottom:8px;margin-bottom:4px">
+            <span class="text-xs font-semibold text-gray-500 uppercase tracking-wider">Component</span>
+            <span class="text-xs font-semibold text-gray-500 uppercase tracking-wider text-right">Qty</span>
+            <span class="text-xs font-semibold text-gray-500 uppercase tracking-wider text-right">Unit Price</span>
+            <span class="text-xs font-semibold text-gray-500 uppercase tracking-wider text-right">Total</span>
+          </div>
+
+          <!-- Line items injected by renderCostTable() -->
+          <div id="costTableBody"></div>
+          <!-- Total row injected separately for styling -->
+          <div id="costTableTotal"></div>
+
+          <!-- Cost-per-watt summary pills -->
+          <div class="flex flex-wrap gap-2 mt-5" id="costPills"></div>
+        </div><!-- /cost table -->
+
+        <!-- ══════════════════════════════════════════════════
+             NET METERING EARNINGS SECTION
+             Hidden until "Net Metering" toggle is on.
+             Summary bar rendered by SA.NetMeter.renderSummary()
+             Monthly table rendered by SA.NetMeter.render()
+             Both called from renderNetMetering() in controller.
+        ══════════════════════════════════════════════════ -->
+        <div class="card p-6 slide-in" id="sa-nm-section" style="display:none">
+
+          <!-- Section heading -->
+          <h2 class="font-display font-semibold text-white mb-5 flex items-center gap-2 flex-wrap">
+            <div class="w-7 h-7 rounded-lg flex items-center justify-center flex-shrink-0"
+                 style="background:rgba(16,185,129,.12);border:1px solid rgba(16,185,129,.25)">
+              <svg class="w-3.5 h-3.5" style="color:#10b981" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                      d="M7 16V4m0 0L3 8m4-4l4 4M17 8v12m0 0l4-4m-4 4l-4-4"/>
+              </svg>
+            </div>
+            Net Metering Earnings
+            <span class="badge badge-green" style="font-size:10px;margin-left:4px">
+              NEPRA 2024 · Rs.19.32/kWh
+            </span>
+          </h2>
+
+          <!-- 4-stat summary bar — injected by SA.NetMeter.renderSummary() -->
+          <div id="sa-nm-summary"></div>
+
+          <!-- Collapsible monthly breakdown toggle -->
+          <button id="sa-nm-toggle-btn"
+                  class="sa-nm-toggle-btn"
+                  onclick="toggleNMBreakdown()"
+                  aria-expanded="false"
+                  aria-controls="sa-nm-breakdown">
+            <svg id="sa-nm-chevron" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+            </svg>
+            <span id="sa-nm-toggle-label">Show monthly breakdown</span>
+          </button>
+
+          <!-- Monthly breakdown table — injected by SA.NetMeter.render(), hidden by default -->
+          <div id="sa-nm-breakdown" style="display:none">
+            <div id="sa-nm-table"></div>
+          </div>
+
+        </div><!-- /net metering section -->
+
+      </div><!-- /left column -->
+
+      <!-- ── RIGHT COLUMN ── -->
+      <div class="space-y-5">
+
+        <!-- Total cost summary — pulsing to draw the eye -->
+        <div class="card p-5 rec-pulse"
+             style="border-color:rgba(245,158,11,.4);background:rgba(245,158,11,.05)">
+          <div class="flex items-center gap-2 mb-2">
+            <svg class="w-5 h-5 text-solar-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8V7m0 9v1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+            </svg>
+            <span class="text-sm font-semibold text-solar-400">Total Estimated Cost</span>
+          </div>
+          <!-- Filled by renderSummary() -->
+          <p class="text-3xl font-display font-bold gradient-text mb-1" id="sumTotal">Rs.—</p>
+          <p class="text-xs text-gray-400 mb-4" id="sumSubline">Calculating…</p>
+          <div class="space-y-1.5 mb-4" id="sumStats"></div>
+
+          <!-- Cost breakdown progress bars -->
+          <div class="mt-3 pt-3 border-t border-white/5">
+            <p class="text-xs text-gray-500 mb-3 font-medium uppercase tracking-wider">Cost Breakdown</p>
+            <div id="costBars"></div>
+          </div>
+
+          <!-- Save Report — shown only when signed in (wired by cost-estimate.js) -->
+          <div class="mt-4 pt-3 border-t border-white/5" id="saveReportArea" style="display:none">
+            <button id="saveReportBtn" onclick="saveCostReport()"
+                    class="sa-btn-primary sa-btn-sm w-full flex items-center justify-center gap-2">
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                      d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"/>
+              </svg>
+              Save Report
+            </button>
+          </div>
+        </div>
+
+        <!-- ROI & Payback -->
+        <div class="card p-5">
+          <h3 class="font-display font-semibold text-white text-sm mb-1">Return on Investment</h3>
+          <p class="text-xs text-gray-500 mb-3">Based on Rs.50/kWh grid rate</p>
+
+          <!-- ROI annual % bar -->
+          <div class="mb-4">
+            <div class="prog-track mb-1">
+              <div class="prog-fill" id="roiBar"
+                   style="width:0%;background:linear-gradient(90deg,#4ade80,#22c55e)"></div>
+            </div>
+            <p class="text-xs text-green-400 font-semibold" id="roiPct">—</p>
+          </div>
+
+          <!-- ROI metric rows injected by renderROI() -->
+          <div class="space-y-0" id="roiList"></div>
+
+          <div class="mt-4 pt-4 border-t border-white/5 flex justify-between text-sm">
+            <span class="text-gray-400">25-yr total saving</span>
+            <span class="font-bold text-green-400" id="roi25yr">—</span>
+          </div>
+        </div>
+
+        <!-- EMI Financing Calculator -->
+        <div class="card p-5">
+          <h3 class="font-display font-semibold text-white text-sm mb-1 flex items-center gap-2">
+            <svg class="w-4 h-4 text-blue-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/>
+            </svg>
+            Bank Financing / EMI
+          </h3>
+          <p class="text-xs text-gray-500 mb-4">Solar loan at current SBP-linked markup rates</p>
+
+          <!-- Down payment slider -->
+          <div class="mb-4">
+            <div class="flex justify-between items-center mb-1.5">
+              <label class="text-xs font-medium text-gray-300">Down Payment</label>
+              <span class="text-xs font-bold text-solar-400" id="dpDisplay">20%</span>
+            </div>
+            <input type="range" id="downPct"
+                   min="10" max="50" value="20" step="5"
+                   class="dp-slider" oninput="renderEMI()"/>
+            <div class="flex justify-between text-xs text-gray-600 mt-0.5">
+              <span>10%</span><span>50%</span>
+            </div>
+          </div>
+
+          <!-- Markup rate + tenure -->
+          <div class="grid grid-cols-2 gap-3 mb-3">
+            <div>
+              <label class="block text-xs font-medium text-gray-400 mb-1">Markup Rate %</label>
+              <input type="number" id="loanRate"
+                     value="22" min="10" max="40" step="0.5"
+                     class="emi-input" oninput="renderEMI()"/>
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-gray-400 mb-1">Tenure</label>
+              <select id="loanTenure" class="emi-input" onchange="renderEMI()">
+                <option value="12">12 months</option>
+                <option value="24">24 months</option>
+                <option value="36" selected>36 months</option>
+                <option value="48">48 months</option>
+                <option value="60">60 months</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- EMI result box — filled by renderEMI() -->
+          <div class="emi-result">
+            <p class="text-xs text-gray-400 mb-1">Monthly Instalment</p>
+            <p class="emi-amount" id="emiAmount">Rs.—/mo</p>
+            <!-- EMI breakdown lines -->
+            <div class="mt-3 pt-3 border-t border-white/10" id="emiDetails"></div>
+          </div>
+        </div>
+
+        <!-- Next steps -->
+        <div class="card p-5">
+          <h3 class="font-display font-semibold text-white text-sm mb-3">Next Steps</h3>
+          <div class="space-y-2">
+
+            <a href="battery-backup.html"
+               class="flex items-center gap-3 p-3 rounded-xl hover:bg-white/5 transition-colors cursor-pointer group">
+              <div class="w-8 h-8 rounded-lg bg-blue-500/12 border border-blue-500/20 flex items-center justify-center flex-shrink-0 group-hover:border-blue-500/40 transition-colors">
+                <svg class="w-4 h-4 text-blue-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M13 10V3L4 14h7v7l9-11h-7z"/>
+                </svg>
+              </div>
+              <div>
+                <p class="text-sm font-medium text-white">Add Battery Backup</p>
+                <p class="text-xs text-gray-400">Include battery storage cost</p>
+              </div>
+              <svg class="w-4 h-4 text-gray-500 ml-auto" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+              </svg>
+            </a>
+
+            <a href="solar-calculator.html"
+               class="flex items-center gap-3 p-3 rounded-xl hover:bg-white/5 transition-colors cursor-pointer group">
+              <div class="w-8 h-8 rounded-lg bg-solar-500/12 border border-solar-500/20 flex items-center justify-center flex-shrink-0 group-hover:border-solar-500/40 transition-colors">
+                <svg class="w-4 h-4 text-solar-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M12 3v1m0 16v1M3 12h1m16 0h1M5.636 5.636l.707.707M17.657 17.657l.707.707"/>
+                  <circle cx="12" cy="12" r="3"/>
+                </svg>
+              </div>
+              <div>
+                <p class="text-sm font-medium text-white">System Sizing</p>
+                <p class="text-xs text-gray-400">Recalculate kW requirement</p>
+              </div>
+              <svg class="w-4 h-4 text-gray-500 ml-auto" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+              </svg>
+            </a>
+
+            <a href="appliances.html"
+               class="flex items-center gap-3 p-3 rounded-xl hover:bg-white/5 transition-colors cursor-pointer group">
+              <div class="w-8 h-8 rounded-lg bg-green-500/12 border border-green-500/20 flex items-center justify-center flex-shrink-0 group-hover:border-green-500/40 transition-colors">
+                <svg class="w-4 h-4 text-green-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2"/>
+                </svg>
+              </div>
+              <div>
+                <p class="text-sm font-medium text-white">Edit Appliances</p>
+                <p class="text-xs text-gray-400">Update load for better ROI</p>
+              </div>
+              <svg class="w-4 h-4 text-gray-500 ml-auto" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+              </svg>
+            </a>
+
+            <div class="flex items-center gap-3 p-3 rounded-xl hover:bg-white/5 transition-colors cursor-pointer group"
+                 onclick="window.print()">
+              <div class="w-8 h-8 rounded-lg bg-purple-500/12 border border-purple-500/20 flex items-center justify-center flex-shrink-0 group-hover:border-purple-500/40 transition-colors">
+                <svg class="w-4 h-4 text-purple-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586l5.414 5.414V19a2 2 0 01-2 2z"/>
+                </svg>
+              </div>
+              <div>
+                <p class="text-sm font-medium text-white">Export PDF Quote</p>
+                <p class="text-xs text-gray-400">Share with installers</p>
+              </div>
+              <svg class="w-4 h-4 text-gray-500 ml-auto" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+              </svg>
+            </div>
+
+          </div>
+        </div><!-- /next steps -->
+
+      </div><!-- /right column -->
+    </div><!-- /grid -->
+  </div><!-- /sa-main -->
+
+  <!-- ── Cost estimate controller (no inline logic above) ── -->
+  <script src="js/controllers/cost-estimate.js"></script>
+
+</body>
+</html>

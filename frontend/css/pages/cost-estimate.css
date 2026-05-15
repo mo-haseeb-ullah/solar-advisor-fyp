@@ -1,0 +1,414 @@
+/* ═══════════════════════════════════════════════════════════
+   SOLAR ADVISOR — COST ESTIMATE PAGE STYLES
+   Component selection cards (21st.dev Integrations pattern),
+   cost breakdown table, EMI calculator, package presets.
+   Shared tokens live in css/shared.css.
+   ═══════════════════════════════════════════════════════════ */
+
+
+/* ── Legacy class aliases ────────────────────────────────────── */
+.card {
+  background: #0d1929;
+  border: 1px solid rgba(255,255,255,.07);
+  border-radius: 16px;
+}
+.field {
+  background: rgba(255,255,255,.05);
+  border: 1px solid rgba(255,255,255,.10);
+  color: #fff;
+  border-radius: 10px;
+  padding: 10px 14px;
+  font-size: 14px;
+  width: 100%;
+  transition: all .2s;
+  font-family: 'Inter', sans-serif;
+}
+.field:focus {
+  outline: none;
+  border-color: rgba(245,158,11,.7);
+  box-shadow: 0 0 0 3px rgba(245,158,11,.1);
+}
+select.field option { background: #0f172a; color: #fff; }
+.badge      { display: inline-flex; align-items: center; padding: 2px 9px; border-radius: 20px; font-size: 11px; font-weight: 600; }
+.badge-solar{ background: rgba(245,158,11,.12); color: #fbbf24; border: 1px solid rgba(245,158,11,.2); }
+.badge-rec  { background: rgba(245,158,11,.15); color: #fbbf24; border: 1px solid rgba(245,158,11,.35); font-size: 10px; padding: 2px 7px; }
+.badge-green{ background: rgba(34,197,94,.12);  color: #4ade80;  border: 1px solid rgba(34,197,94,.2); }
+.badge-blue { background: rgba(59,130,246,.12);  color: #60a5fa;  border: 1px solid rgba(59,130,246,.2); }
+
+
+/* ══════════════════════════════════════════════════════════
+   QUICK PACKAGE PRESET BUTTONS
+   Three buttons that set panel + inverter tier simultaneously.
+   ══════════════════════════════════════════════════════════ */
+.pkg-btn {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 12px 16px;
+  border-radius: 12px;
+  border: 1px solid rgba(255,255,255,.08);
+  background: rgba(255,255,255,.03);
+  cursor: pointer;
+  transition: all .2s;
+  font-family: 'Inter', sans-serif;
+}
+.pkg-btn:hover {
+  border-color: rgba(245,158,11,.3);
+  background: rgba(245,158,11,.05);
+}
+.pkg-btn.active {
+  border-color: rgba(245,158,11,.6);
+  background: rgba(245,158,11,.08);
+  box-shadow: 0 0 16px rgba(245,158,11,.12);
+}
+.pkg-btn__label { font-size: 13px; font-weight: 600; color: #fff; font-family: 'Space Grotesk', sans-serif; }
+.pkg-btn__price { font-size: 11px; color: #64748b; }
+.pkg-btn.active .pkg-btn__label { color: #fbbf24; }
+.pkg-btn.active .pkg-btn__price { color: #f59e0b; }
+
+
+/* ══════════════════════════════════════════════════════════
+   COMPONENT CARDS  —  21st.dev Integrations pattern
+   Applied to both panel brand cards and inverter brand cards.
+   comp-card > comp-icon · comp-body · comp-footer > comp-btn
+   ══════════════════════════════════════════════════════════ */
+.comp-card {
+  background: #0d1929;
+  border: 1px solid rgba(255,255,255,.08);
+  border-radius: 14px;
+  padding: 24px;                /* p-6 */
+  cursor: pointer;
+  transition: all .22s;
+  position: relative;
+  overflow: hidden;
+}
+.comp-card:hover {
+  border-color: rgba(245,158,11,.35);
+  transform: translateY(-3px);
+  box-shadow: 0 20px 40px rgba(0,0,0,.35);
+}
+.comp-card.recommended {
+  border-color: rgba(245,158,11,.5);
+  box-shadow: 0 0 30px rgba(245,158,11,.12);
+}
+.comp-card.selected {
+  border-color: rgba(245,158,11,.8);
+  box-shadow: 0 0 40px rgba(245,158,11,.20);
+}
+
+/* Icon container — *:size-10 pattern */
+.comp-icon {
+  width: 40px; height: 40px;
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+
+/* Body — space-y-2 py-6 pattern */
+.comp-body  { padding: 16px 0; display: flex; flex-direction: column; gap: 6px; }
+.comp-title { font-size: 16px; font-weight: 600; font-family: 'Space Grotesk', sans-serif; }
+.comp-sub   { font-size: 12px; font-weight: 500; }
+.comp-desc  {
+  font-size: 13px; color: #94a3b8; line-height: 1.5;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* Footer — border-t border-dashed pt-6 pattern */
+.comp-footer {
+  border-top: 1px dashed rgba(255,255,255,.10);
+  padding-top: 16px;
+  display: flex; align-items: center; justify-content: space-between;
+}
+
+/* Button — variant="secondary" size="sm" gap-1 pr-2 */
+.comp-btn {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 6px 8px 6px 10px;
+  border-radius: 8px; font-size: 12px; font-weight: 500;
+  background: rgba(255,255,255,.06);
+  border: 1px solid rgba(255,255,255,.10);
+  color: #94a3b8; cursor: pointer; transition: all .2s;
+}
+.comp-btn:hover      { background: rgba(255,255,255,.12); color: #fff; }
+.comp-btn.active-btn {
+  background: linear-gradient(135deg,rgba(245,158,11,.2),rgba(249,115,22,.15));
+  border-color: rgba(245,158,11,.4);
+  color: #fbbf24;
+}
+
+/* ChevronRight !size-3.5 opacity-50 */
+.chevron { width: 14px; height: 14px; opacity: .50; flex-shrink: 0; }
+
+
+/* ══════════════════════════════════════════════════════════
+   COST BREAKDOWN TABLE
+   Line-item table: component | qty | unit price | total
+   ══════════════════════════════════════════════════════════ */
+.cost-row {
+  display: grid;
+  grid-template-columns: 1fr auto auto auto;
+  gap: 0 16px;
+  align-items: center;
+  padding: 10px 0;
+  border-bottom: 1px solid rgba(255,255,255,.04);
+}
+.cost-row:last-child { border-bottom: none; }
+.cost-row.total-row {
+  border-top: 1px solid rgba(245,158,11,.2);
+  border-bottom: none;
+  padding-top: 14px;
+  margin-top: 4px;
+}
+.cost-row__label { font-size: 13px; color: #94a3b8; }
+.cost-row__qty   { font-size: 12px; color: #64748b; text-align: right; white-space: nowrap; }
+.cost-row__unit  { font-size: 12px; color: #64748b; text-align: right; white-space: nowrap; }
+.cost-row__total { font-size: 13px; font-weight: 600; color: #fff; text-align: right; white-space: nowrap; }
+.cost-row.total-row .cost-row__label { font-weight: 700; color: #fff; font-size: 14px; }
+.cost-row.total-row .cost-row__total { font-size: 15px; font-weight: 700; background: linear-gradient(135deg,#f59e0b,#f97316); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+
+/* Cost-per-watt pill */
+.cost-pill {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 5px 10px;
+  border-radius: 8px;
+  font-size: 12px; font-weight: 600;
+  border: 1px solid;
+}
+
+
+/* ══════════════════════════════════════════════════════════
+   EMI CALCULATOR  (right sidebar)
+   ══════════════════════════════════════════════════════════ */
+.emi-input {
+  background: rgba(255,255,255,.05);
+  border: 1px solid rgba(255,255,255,.10);
+  color: #fff;
+  border-radius: 8px;
+  padding: 8px 12px;
+  font-size: 13px;
+  width: 100%;
+  transition: border-color .2s;
+  font-family: 'Inter', sans-serif;
+}
+.emi-input:focus { outline: none; border-color: rgba(245,158,11,.6); }
+.emi-result {
+  padding: 14px;
+  border-radius: 12px;
+  background: rgba(245,158,11,.06);
+  border: 1px solid rgba(245,158,11,.15);
+  margin-top: 12px;
+}
+.emi-amount {
+  font-size: 26px;
+  font-weight: 700;
+  font-family: 'Space Grotesk', sans-serif;
+  background: linear-gradient(135deg,#f59e0b,#f97316);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* Down-payment range slider */
+.dp-slider {
+  -webkit-appearance: none; appearance: none;
+  width: 100%; height: 5px; border-radius: 4px;
+  background: rgba(255,255,255,.10);
+  outline: none; cursor: pointer;
+}
+.dp-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 16px; height: 16px; border-radius: 50%;
+  background: linear-gradient(135deg,#f59e0b,#f97316);
+  cursor: pointer; box-shadow: 0 0 6px rgba(245,158,11,.4);
+}
+.dp-slider::-moz-range-thumb {
+  width: 16px; height: 16px; border-radius: 50%;
+  background: linear-gradient(135deg,#f59e0b,#f97316);
+  cursor: pointer; border: none;
+}
+
+
+/* ══════════════════════════════════════════════════════════
+   SHARED WIDGET STYLES
+   ══════════════════════════════════════════════════════════ */
+.metric-row {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 9px 0;
+  border-bottom: 1px solid rgba(255,255,255,.05);
+}
+.metric-row:last-child { border-bottom: none; }
+
+.prog-track { height: 5px; border-radius: 4px; background: rgba(255,255,255,.07); overflow: hidden; }
+.prog-fill  { height: 100%; border-radius: 4px; transition: width .6s ease; }
+
+/* Toggle switch for net metering */
+.toggle-wrap { display: flex; align-items: center; gap: 10px; cursor: pointer; }
+.toggle-input { position: relative; width: 36px; height: 20px; flex-shrink: 0; }
+.toggle-input input { opacity: 0; width: 0; height: 0; }
+.toggle-slider {
+  position: absolute; inset: 0;
+  border-radius: 20px;
+  background: rgba(255,255,255,.12);
+  transition: background .2s;
+}
+.toggle-slider::before {
+  content: '';
+  position: absolute;
+  width: 14px; height: 14px;
+  border-radius: 50%;
+  background: #fff;
+  top: 3px; left: 3px;
+  transition: transform .2s;
+}
+.toggle-input input:checked + .toggle-slider { background: #f59e0b; }
+.toggle-input input:checked + .toggle-slider::before { transform: translateX(16px); }
+
+
+/* ══════════════════════════════════════════════════════════
+   ANIMATIONS
+   ══════════════════════════════════════════════════════════ */
+@keyframes slideIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+.slide-in { animation: slideIn .4s ease forwards; }
+
+@keyframes pulse-ring {
+  0%,100% { box-shadow: 0 0 0 0   rgba(245,158,11,.4); }
+  50%      { box-shadow: 0 0 0 8px rgba(245,158,11,0);  }
+}
+.rec-pulse { animation: pulse-ring 2s ease-in-out infinite; }
+
+
+/* ══════════════════════════════════════════════════════════
+   LIGHT MODE OVERRIDES
+   ══════════════════════════════════════════════════════════ */
+html:not(.dark) .card            { background: #fff; border-color: rgba(0,0,0,.08); }
+html:not(.dark) .comp-card       { background: #fff; border-color: rgba(0,0,0,.08); }
+html:not(.dark) .comp-footer     { border-color: rgba(0,0,0,.10); }
+html:not(.dark) .comp-btn        { background: rgba(0,0,0,.04); border-color: rgba(0,0,0,.10); color: #64748b; }
+html:not(.dark) .comp-btn:hover  { background: rgba(0,0,0,.08); color: #0f172a; }
+html:not(.dark) .comp-desc       { color: #475569; }
+html:not(.dark) .pkg-btn         { background: rgba(0,0,0,.03); border-color: rgba(0,0,0,.10); }
+html:not(.dark) .pkg-btn:hover   { border-color: rgba(245,158,11,.3); background: rgba(245,158,11,.06); }
+html:not(.dark) .pkg-btn.active  { background: rgba(245,158,11,.08); border-color: rgba(245,158,11,.4); }
+html:not(.dark) .pkg-btn__price  { color: #94a3b8; }
+html:not(.dark) .field           { background: rgba(0,0,0,.04); border-color: rgba(0,0,0,.12); color: #0f172a; }
+html:not(.dark) select.field option { background: #fff; color: #0f172a; }
+html:not(.dark) .emi-input       { background: rgba(0,0,0,.04); border-color: rgba(0,0,0,.12); color: #0f172a; }
+html:not(.dark) .emi-result      { background: rgba(245,158,11,.06); }
+html:not(.dark) .metric-row      { border-color: rgba(0,0,0,.06); }
+html:not(.dark) .cost-row        { border-color: rgba(0,0,0,.06); }
+html:not(.dark) .cost-row__label { color: #475569; }
+html:not(.dark) .cost-row__qty   { color: #94a3b8; }
+html:not(.dark) .cost-row__unit  { color: #94a3b8; }
+html:not(.dark) .cost-row__total { color: #0f172a; }
+html:not(.dark) .cost-row.total-row .cost-row__label { color: #0f172a; }
+html:not(.dark) .prog-track      { background: rgba(0,0,0,.08); }
+html:not(.dark) .dp-slider       { background: rgba(0,0,0,.12); }
+html:not(.dark) .toggle-slider   { background: rgba(0,0,0,.15); }
+html:not(.dark) .toggle-slider::before { background: #fff; }
+html:not(.dark) .text-gray-400   { color: #64748b; }
+html:not(.dark) .text-gray-500   { color: #94a3b8; }
+html:not(.dark) .text-gray-300   { color: #374151; }
+
+
+/* ══════════════════════════════════════════════════════════
+   NET METERING INFO ICON TOOLTIP
+   Used on the "Net Metering Registration" cost table row.
+   CSS-only — no JS needed.
+   ══════════════════════════════════════════════════════════ */
+.nm-info-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 15px; height: 15px;
+  border-radius: 50%;
+  background: rgba(59,130,246,.15);
+  color: #60a5fa;
+  font-size: 9px;
+  font-weight: 800;
+  font-style: normal;
+  cursor: help;
+  position: relative;
+  margin-left: 6px;
+  vertical-align: middle;
+  border: 1px solid rgba(59,130,246,.25);
+  transition: background var(--t-fast), border-color var(--t-fast);
+  user-select: none;
+}
+.nm-info-icon:hover {
+  background: rgba(59,130,246,.25);
+  border-color: rgba(59,130,246,.45);
+}
+
+/* Tooltip bubble (appears above icon) */
+.nm-info-icon::after {
+  content: attr(data-tip);
+  position: absolute;
+  bottom: calc(100% + 10px);
+  left: 50%;
+  transform: translateX(-50%);
+  background: #1e293b;
+  border: 1px solid rgba(255,255,255,.12);
+  border-radius: 10px;
+  padding: 11px 15px;
+  width: 270px;
+  font-size: 11.5px;
+  font-weight: 400;
+  color: #94a3b8;
+  line-height: 1.55;
+  box-shadow: 0 10px 30px rgba(0,0,0,.50);
+  white-space: normal;
+  text-align: left;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity .2s ease;
+  z-index: 200;
+}
+
+/* Arrow pointing down to icon */
+.nm-info-icon::before {
+  content: '';
+  position: absolute;
+  bottom: calc(100% + 4px);
+  left: 50%;
+  transform: translateX(-50%);
+  border: 5px solid transparent;
+  border-top-color: rgba(255,255,255,.12);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity .2s ease;
+  z-index: 201;
+}
+.nm-info-icon:hover::after,
+.nm-info-icon:hover::before { opacity: 1; }
+
+html:not(.dark) .nm-info-icon        { background: rgba(59,130,246,.10); border-color: rgba(59,130,246,.25); }
+html:not(.dark) .nm-info-icon::after { background: #fff; border-color: rgba(0,0,0,.10); color: #475569; box-shadow: 0 8px 24px rgba(0,0,0,.12); }
+html:not(.dark) .nm-info-icon::before{ border-top-color: rgba(0,0,0,.10); }
+
+
+/* ══════════════════════════════════════════════════════════
+   NET METERING SECTION — toggle button
+   ══════════════════════════════════════════════════════════ */
+.sa-nm-toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 500;
+  color: #64748b;
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-family: 'Inter', sans-serif;
+  padding: 0;
+  margin-bottom: 16px;
+  transition: color var(--t-fast);
+}
+.sa-nm-toggle-btn:hover { color: #94a3b8; }
+.sa-nm-toggle-btn svg   { transition: transform .25s ease; }
+.sa-nm-toggle-btn.open svg { transform: rotate(180deg); }

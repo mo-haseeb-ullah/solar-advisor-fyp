@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Create Account — Solar Advisor</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<script src="js/model.js"></script>
+<script src="js/app.js"></script>
+<script src="js/api.js"></script>
+<script>
+tailwind.config={darkMode:'class',theme:{extend:{colors:{solar:{400:'#fbbf24',500:'#f59e0b',600:'#d97706'},flame:{400:'#fb923c',500:'#f97316',600:'#ea580c'},navy:{900:'#0f172a',950:'#060d1a'}},fontFamily:{sans:['Inter','sans-serif'],display:['Space Grotesk','sans-serif']}}}}
+</script>
+<link rel="stylesheet" href="css/shared.css"/>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Inter',sans-serif;min-height:100vh;background:#060d1a;color:#fff}
+.glass{background:rgba(255,255,255,0.04);backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,0.08)}
+.glass-input{background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);color:#fff;transition:all 0.2s}
+.glass-input:focus{outline:none;border-color:rgba(245,158,11,0.6);background:rgba(255,255,255,0.08);box-shadow:0 0 0 3px rgba(245,158,11,0.1)}
+.glass-input::placeholder{color:rgba(255,255,255,0.3)}
+.gradient-text{background:linear-gradient(135deg,#f59e0b,#f97316);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.btn-primary{background:linear-gradient(135deg,#f59e0b,#f97316);transition:all 0.2s}
+.btn-primary:hover{opacity:0.9;transform:translateY(-1px);box-shadow:0 12px 30px rgba(245,158,11,0.35)}
+.btn-primary:active{transform:translateY(0)}
+.btn-primary:disabled{opacity:0.6;transform:none;box-shadow:none;cursor:not-allowed}
+.btn-social{background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);transition:all 0.2s;text-decoration:none;display:flex;align-items:center;justify-content:center}
+.btn-social:hover{background:rgba(255,255,255,0.1);border-color:rgba(255,255,255,0.2);transform:translateY(-1px)}
+.divider-line{flex:1;height:1px;background:rgba(255,255,255,0.08)}
+.bg-grid{background-image:linear-gradient(rgba(255,255,255,0.03) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,0.03) 1px,transparent 1px);background-size:50px 50px}
+.hero-glow{background:radial-gradient(ellipse 70% 60% at 50% 30%,rgba(249,115,22,0.08) 0%,rgba(245,158,11,0.04) 40%,transparent 70%)}
+.eye-btn{background:none;border:none;cursor:pointer;color:rgba(255,255,255,0.4);transition:color 0.2s}
+.eye-btn:hover{color:rgba(255,255,255,0.7)}
+.form-fade{animation:formFade 0.4s ease-out forwards}
+@keyframes formFade{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+.strength-wrap{height:4px;background:rgba(255,255,255,0.08);border-radius:4px;overflow:hidden;margin-top:6px}
+.strength-bar{height:100%;border-radius:4px;transition:width 0.4s ease,background-color 0.4s ease;width:0%}
+.city-select{background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);color:#fff;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='rgba(255,255,255,0.4)' stroke-width='2'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M19 9l-7 7-7-7'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;background-size:16px}
+.city-select:focus{outline:none;border-color:rgba(245,158,11,0.6);box-shadow:0 0 0 3px rgba(245,158,11,0.1)}
+.city-select option{background:#0f172a;color:#fff}
+
+/* OTP boxes */
+.otp-box{width:48px;height:56px;text-align:center;font-size:22px;font-weight:700;font-family:'Space Grotesk',sans-serif;background:rgba(255,255,255,0.05);border:1.5px solid rgba(255,255,255,0.12);border-radius:12px;color:#fff;transition:all 0.2s;caret-color:transparent}
+.otp-box:focus{outline:none;border-color:rgba(245,158,11,0.7);background:rgba(255,255,255,0.09);box-shadow:0 0 0 3px rgba(245,158,11,0.15)}
+.otp-box.filled{border-color:rgba(245,158,11,0.5);background:rgba(245,158,11,0.06)}
+
+/* Step indicator */
+.step-track{display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:24px}
+.step-dot{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,0.15);transition:all 0.3s}
+.step-dot.active{width:24px;border-radius:4px;background:linear-gradient(90deg,#f59e0b,#f97316)}
+.step-dot.done{background:#22c55e}
+
+/* Light mode */
+html:not(.dark) body{background:#f0f4f8;color:#0f172a}
+html:not(.dark) .glass{background:rgba(255,255,255,0.88);border-color:rgba(0,0,0,0.08)}
+html:not(.dark) .glass-input{background:rgba(0,0,0,0.04);border-color:rgba(0,0,0,0.15);color:#0f172a}
+html:not(.dark) .glass-input::placeholder{color:rgba(0,0,0,0.35)}
+html:not(.dark) .glass-input:focus{border-color:rgba(245,158,11,0.8);background:rgba(255,255,255,0.9)}
+html:not(.dark) .btn-social{background:rgba(0,0,0,0.04);border-color:rgba(0,0,0,0.12);color:#0f172a}
+html:not(.dark) .btn-social:hover{background:rgba(0,0,0,0.08)}
+html:not(.dark) .divider-line{background:rgba(0,0,0,0.1)}
+html:not(.dark) .city-select{background-color:rgba(0,0,0,0.04);border-color:rgba(0,0,0,0.15);color:#0f172a}
+html:not(.dark) .city-select option{background:#fff;color:#0f172a}
+html:not(.dark) .text-gray-400{color:#64748b}
+html:not(.dark) .text-gray-300{color:#374151}
+html:not(.dark) .text-gray-500{color:#6b7280}
+html:not(.dark) .otp-box{background:rgba(0,0,0,0.04);border-color:rgba(0,0,0,0.15);color:#0f172a}
+html:not(.dark) .otp-box:focus{border-color:rgba(245,158,11,0.8);background:rgba(255,255,255,0.9)}
+html:not(.dark) .otp-box.filled{border-color:rgba(245,158,11,0.6);background:rgba(245,158,11,0.05)}
+html:not(.dark) .strength-wrap{background:rgba(0,0,0,0.1)}
+</style>
+</head>
+<body>
+
+<div class="fixed inset-0 bg-grid hero-glow pointer-events-none"></div>
+<div id="sa-navbar-root"></div>
+
+<main class="relative min-h-screen flex items-center justify-center px-4 py-16">
+  <div class="w-full max-w-md form-fade">
+
+    <!-- Logo -->
+    <div class="text-center mb-7">
+      <a href="index.html" class="inline-flex items-center gap-3 group">
+        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-solar-500 to-flame-500 flex items-center justify-center shadow-lg shadow-solar-500/30">
+          <svg class="w-6 h-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+        </div>
+        <span class="font-display font-bold text-2xl text-white">Solar<span class="gradient-text">Advisor</span></span>
+      </a>
+      <h1 class="mt-5 text-2xl font-display font-bold text-white">Create your account</h1>
+      <p class="mt-1.5 text-sm text-gray-400">Free forever — no credit card needed</p>
+    </div>
+
+    <!-- Step indicator -->
+    <div class="step-track">
+      <div class="step-dot active" id="dot1"></div>
+      <div class="step-dot" id="dot2"></div>
+      <span class="text-xs text-gray-400 ml-1" id="stepLabel">Step 1 of 2 — Your details</span>
+    </div>
+
+    <!-- Card -->
+    <div class="glass rounded-3xl p-7 shadow-2xl shadow-black/40">
+
+      <!-- ═══ STEP 1 : Details ═══════════════════════════════════ -->
+      <div id="step1">
+
+        <!-- OAuth buttons -->
+        <div class="grid grid-cols-2 gap-3 mb-5">
+          <a id="googleBtn" href="#" onclick="oauthRedirect('google');return false;"
+             class="btn-social gap-2.5 py-3 rounded-xl text-sm font-medium text-white cursor-pointer">
+            <svg class="w-4 h-4 flex-shrink-0" viewBox="0 0 24 24"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/></svg>
+            Google
+          </a>
+          <a id="githubBtn" href="#" onclick="oauthRedirect('github');return false;"
+             class="btn-social gap-2.5 py-3 rounded-xl text-sm font-medium text-white cursor-pointer">
+            <svg class="w-4 h-4 flex-shrink-0" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/></svg>
+            GitHub
+          </a>
+        </div>
+
+        <div class="flex items-center gap-3 mb-5">
+          <div class="divider-line"></div>
+          <span class="text-xs text-gray-400 whitespace-nowrap">or with email</span>
+          <div class="divider-line"></div>
+        </div>
+
+        <div class="space-y-4">
+
+          <!-- Full name -->
+          <div class="space-y-1.5">
+            <label class="text-sm font-medium text-gray-300">Full Name</label>
+            <div class="relative">
+              <div class="absolute inset-y-0 left-3.5 flex items-center pointer-events-none">
+                <svg class="w-4 h-4 text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+              </div>
+              <input id="fullname" type="text" placeholder="Muhammad Ali" autocomplete="name"
+                class="glass-input w-full pl-10 pr-4 py-3 rounded-xl text-sm"/>
+            </div>
+            <div id="nameErr" class="text-xs text-red-400 hidden">Please enter your name (min 2 characters).</div>
+          </div>
+
+          <!-- Email -->
+          <div class="space-y-1.5">
+            <label class="text-sm font-medium text-gray-300">Email Address</label>
+            <div class="relative">
+              <div class="absolute inset-y-0 left-3.5 flex items-center pointer-events-none">
+                <svg class="w-4 h-4 text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+              </div>
+              <input id="regEmail" type="email" placeholder="you@example.com" autocomplete="email"
+                class="glass-input w-full pl-10 pr-4 py-3 rounded-xl text-sm"/>
+            </div>
+            <div id="emailErr" class="text-xs text-red-400 hidden">Please enter a valid email address.</div>
+          </div>
+
+          <!-- Password -->
+          <div class="space-y-1.5">
+            <label class="text-sm font-medium text-gray-300">Password</label>
+            <div class="relative">
+              <div class="absolute inset-y-0 left-3.5 flex items-center pointer-events-none">
+                <svg class="w-4 h-4 text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+              </div>
+              <input id="regPassword" type="password" placeholder="Min. 6 characters" autocomplete="new-password"
+                class="glass-input w-full pl-10 pr-12 py-3 rounded-xl text-sm" oninput="checkStrength(this.value)"/>
+              <button type="button" class="eye-btn absolute inset-y-0 right-3.5 flex items-center" onclick="togglePwd('regPassword','eyeReg')">
+                <svg id="eyeReg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+              </button>
+            </div>
+            <div class="strength-wrap"><div class="strength-bar" id="strengthBar"></div></div>
+            <p class="text-xs text-gray-500" id="strengthLabel">Enter a password</p>
+            <div id="passErr" class="text-xs text-red-400 hidden">Password must be at least 6 characters.</div>
+          </div>
+
+          <!-- Confirm password -->
+          <div class="space-y-1.5">
+            <label class="text-sm font-medium text-gray-300">Confirm Password</label>
+            <div class="relative">
+              <div class="absolute inset-y-0 left-3.5 flex items-center pointer-events-none">
+                <svg class="w-4 h-4 text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+              </div>
+              <input id="confirmPassword" type="password" placeholder="Repeat password"
+                class="glass-input w-full pl-10 pr-4 py-3 rounded-xl text-sm"/>
+            </div>
+            <div id="confirmErr" class="text-xs text-red-400 hidden">Passwords do not match.</div>
+          </div>
+
+          <!-- City -->
+          <div class="space-y-1.5">
+            <label class="text-sm font-medium text-gray-300">City</label>
+            <div class="relative">
+              <div class="absolute inset-y-0 left-3.5 flex items-center pointer-events-none">
+                <svg class="w-4 h-4 text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><circle cx="12" cy="11" r="3"/></svg>
+              </div>
+              <select id="citySelect" class="city-select w-full pl-10 pr-10 py-3 rounded-xl text-sm">
+                <option value="Karachi">Karachi</option>
+                <option value="Lahore">Lahore</option>
+                <option value="Islamabad">Islamabad</option>
+                <option value="Rawalpindi">Rawalpindi</option>
+                <option value="Quetta">Quetta</option>
+                <option value="Peshawar">Peshawar</option>
+                <option value="Multan">Multan</option>
+                <option value="Faisalabad">Faisalabad</option>
+                <option value="Hyderabad">Hyderabad</option>
+                <option value="Sukkur">Sukkur</option>
+                <option value="Bahawalpur">Bahawalpur</option>
+                <option value="Sialkot">Sialkot</option>
+                <option value="Gwadar">Gwadar</option>
+                <option value="Abbottabad">Abbottabad</option>
+                <option value="Muzaffarabad">Muzaffarabad</option>
+                <option value="Dera Ghazi Khan">Dera Ghazi Khan</option>
+                <option value="Sargodha">Sargodha</option>
+                <option value="Larkana">Larkana</option>
+              </select>
+            </div>
+          </div>
+
+        </div><!-- /space-y-4 -->
+
+        <!-- Error from API -->
+        <div id="step1Err" class="hidden mt-4 p-3 rounded-xl bg-red-500/10 border border-red-500/20 text-sm text-red-400 flex items-center gap-2">
+          <svg class="w-4 h-4 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          <span id="step1ErrMsg"></span>
+        </div>
+
+        <button id="sendOtpBtn" onclick="sendOtpAndNext()"
+          class="btn-primary w-full mt-5 py-3.5 rounded-xl text-sm font-semibold text-white cursor-pointer flex items-center justify-center gap-2">
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+          <span id="sendOtpTxt">Send Verification Code</span>
+          <svg id="sendOtpSpin" class="w-4 h-4 animate-spin hidden" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/></svg>
+        </button>
+
+      </div><!-- /step1 -->
+
+
+      <!-- ═══ STEP 2 : OTP Verification ════════════════════════ -->
+      <div id="step2" class="hidden">
+
+        <!-- Email preview -->
+        <div class="text-center mb-6">
+          <div class="w-14 h-14 rounded-2xl mx-auto mb-3 flex items-center justify-center" style="background:rgba(245,158,11,0.12);border:1px solid rgba(245,158,11,0.25)">
+            <svg class="w-7 h-7 text-solar-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M21.75 6.75v10.5a2.25 2.25 0 01-2.25 2.25h-15a2.25 2.25 0 01-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25m19.5 0v.243a2.25 2.25 0 01-1.07 1.916l-7.5 4.615a2.25 2.25 0 01-2.36 0L3.32 8.91a2.25 2.25 0 01-1.07-1.916V6.75"/></svg>
+          </div>
+          <h2 class="text-lg font-display font-bold text-white">Check your email</h2>
+          <p class="text-sm text-gray-400 mt-1">We sent a 6-digit code to</p>
+          <p class="text-sm font-medium text-solar-400 mt-0.5" id="otpEmailDisplay"></p>
+        </div>
+
+        <!-- 6 OTP digit boxes -->
+        <div class="flex justify-center gap-2.5 mb-2" id="otpBoxes">
+          <input class="otp-box" type="text" inputmode="numeric" maxlength="1" data-idx="0"/>
+          <input class="otp-box" type="text" inputmode="numeric" maxlength="1" data-idx="1"/>
+          <input class="otp-box" type="text" inputmode="numeric" maxlength="1" data-idx="2"/>
+          <input class="otp-box" type="text" inputmode="numeric" maxlength="1" data-idx="3"/>
+          <input class="otp-box" type="text" inputmode="numeric" maxlength="1" data-idx="4"/>
+          <input class="otp-box" type="text" inputmode="numeric" maxlength="1" data-idx="5"/>
+        </div>
+
+        <div id="otpErr" class="text-xs text-red-400 text-center hidden mb-3">Please enter the 6-digit code.</div>
+
+        <!-- Resend -->
+        <p class="text-center text-xs text-gray-500 mb-5">
+          Didn't get it?
+          <button id="resendBtn" onclick="resendOtp()" class="text-solar-400 hover:text-solar-300 font-medium transition-colors ml-1 disabled:opacity-40" disabled>
+            Resend code <span id="resendTimer">(60s)</span>
+          </button>
+        </p>
+
+        <!-- Error from API -->
+        <div id="step2Err" class="hidden mb-4 p-3 rounded-xl bg-red-500/10 border border-red-500/20 text-sm text-red-400 flex items-center gap-2">
+          <svg class="w-4 h-4 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          <span id="step2ErrMsg"></span>
+        </div>
+
+        <button id="createBtn" onclick="createAccount()"
+          class="btn-primary w-full py-3.5 rounded-xl text-sm font-semibold text-white cursor-pointer flex items-center justify-center gap-2">
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+          <span id="createTxt">Create Account</span>
+          <svg id="createSpin" class="w-4 h-4 animate-spin hidden" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/></svg>
+        </button>
+
+        <button onclick="goStep1()" class="w-full mt-3 py-2.5 rounded-xl text-sm text-gray-400 hover:text-gray-200 transition-colors flex items-center justify-center gap-1.5">
+          <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+          Back to details
+        </button>
+
+        <!-- Success -->
+        <div id="successBox" class="hidden mt-4 p-4 rounded-xl bg-green-500/10 border border-green-500/20 text-sm text-green-400 text-center">
+          <svg class="w-8 h-8 mx-auto mb-2 text-green-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          Account created! Redirecting to dashboard…
+        </div>
+
+      </div><!-- /step2 -->
+
+    </div><!-- /card -->
+
+    <p class="text-center mt-5 text-sm text-gray-400">
+      Already have an account?
+      <a href="login.html" class="text-solar-400 hover:text-solar-300 font-medium transition-colors ml-1">Sign in</a>
+    </p>
+    <div class="text-center mt-3">
+      <a href="index.html" class="inline-flex items-center gap-1.5 text-xs text-gray-500 hover:text-gray-300 transition-colors">
+        <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
+        Back to Solar Advisor
+      </a>
+    </div>
+  </div>
+</main>
+
+<script src="js/components/navbar.js"></script>
+<script>
+// Mount navbar
+SA.Navbar.mount('#sa-navbar-root');
+
+// Redirect if already logged in
+if (SA.API.isLoggedIn()) window.location.href = 'dashboard.html';
+
+/* ── OAuth redirect ─────────────────────────────────────── */
+function oauthRedirect(provider) {
+  window.location.href = SA.API.BASE + '/auth/' + provider;
+}
+
+/* ── Password toggle ────────────────────────────────────── */
+function togglePwd(id, iconId) {
+  const inp  = document.getElementById(id);
+  const icon = document.getElementById(iconId);
+  if (inp.type === 'password') {
+    inp.type = 'text';
+    icon.innerHTML = `<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"/>`;
+  } else {
+    inp.type = 'password';
+    icon.innerHTML = `<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>`;
+  }
+}
+
+/* ── Password strength ──────────────────────────────────── */
+function checkStrength(val) {
+  const bar = document.getElementById('strengthBar');
+  const lbl = document.getElementById('strengthLabel');
+  if (!val) { bar.style.width = '0%'; lbl.textContent = 'Enter a password'; lbl.style.color = ''; return; }
+  let score = 0;
+  if (val.length >= 6)  score++;
+  if (val.length >= 10) score++;
+  if (/[A-Z]/.test(val)) score++;
+  if (/[0-9]/.test(val)) score++;
+  if (/[^A-Za-z0-9]/.test(val)) score++;
+  const levels = [
+    {w:'20%', c:'#ef4444', t:'Weak'},
+    {w:'40%', c:'#f97316', t:'Fair'},
+    {w:'60%', c:'#eab308', t:'Good'},
+    {w:'80%', c:'#22c55e', t:'Strong'},
+    {w:'100%',c:'#10b981', t:'Very Strong'},
+  ];
+  const lvl = levels[Math.min(score - 1, 4)] || levels[0];
+  bar.style.width = lvl.w; bar.style.backgroundColor = lvl.c;
+  lbl.textContent = lvl.t; lbl.style.color = lvl.c;
+}
+
+/* ── Step navigation ────────────────────────────────────── */
+function showStep(n) {
+  document.getElementById('step1').classList.toggle('hidden', n !== 1);
+  document.getElementById('step2').classList.toggle('hidden', n !== 2);
+  // dots
+  const d1 = document.getElementById('dot1');
+  const d2 = document.getElementById('dot2');
+  d1.className = 'step-dot ' + (n === 1 ? 'active' : 'done');
+  d2.className = 'step-dot ' + (n === 2 ? 'active' : '');
+  document.getElementById('stepLabel').textContent =
+    n === 1 ? 'Step 1 of 2 — Your details' : 'Step 2 of 2 — Verification';
+}
+function goStep1() { showStep(1); }
+
+/* ── Field validation ───────────────────────────────────── */
+function validateStep1() {
+  const name     = document.getElementById('fullname').value.trim();
+  const email    = document.getElementById('regEmail').value.trim();
+  const pass     = document.getElementById('regPassword').value;
+  const confirm  = document.getElementById('confirmPassword').value;
+  let ok = true;
+  const show = (id, cond) => { document.getElementById(id).classList.toggle('hidden', cond); if (!cond) ok = false; };
+  show('nameErr',    name.length >= 2);
+  show('emailErr',   /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email));
+  show('passErr',    pass.length >= 6);
+  show('confirmErr', pass === confirm && pass.length >= 6);
+  return ok;
+}
+
+/* ── Send OTP ───────────────────────────────────────────── */
+async function sendOtpAndNext() {
+  if (!validateStep1()) return;
+  const name  = document.getElementById('fullname').value.trim();
+  const email = document.getElementById('regEmail').value.trim();
+
+  const btn  = document.getElementById('sendOtpBtn');
+  const txt  = document.getElementById('sendOtpTxt');
+  const spin = document.getElementById('sendOtpSpin');
+  btn.disabled = true; txt.textContent = 'Sending…'; spin.classList.remove('hidden');
+
+  try {
+    await SA.API.sendOTP(email, name);
+    document.getElementById('step1Err').classList.add('hidden');
+    showStep(2);
+    document.getElementById('otpEmailDisplay').textContent = email;
+    // focus first box
+    document.querySelector('.otp-box').focus();
+    startResendTimer();
+  } catch (err) {
+    document.getElementById('step1ErrMsg').textContent = err.message;
+    document.getElementById('step1Err').classList.remove('hidden');
+  } finally {
+    btn.disabled = false; txt.textContent = 'Send Verification Code'; spin.classList.add('hidden');
+  }
+}
+
+/* ── Resend timer ───────────────────────────────────────── */
+let _resendSeconds = 60;
+let _resendInterval = null;
+function startResendTimer() {
+  _resendSeconds = 60;
+  const btn = document.getElementById('resendBtn');
+  const lbl = document.getElementById('resendTimer');
+  btn.disabled = true;
+  lbl.textContent = `(${_resendSeconds}s)`;
+  clearInterval(_resendInterval);
+  _resendInterval = setInterval(() => {
+    _resendSeconds--;
+    if (_resendSeconds <= 0) {
+      clearInterval(_resendInterval);
+      btn.disabled = false;
+      lbl.textContent = '';
+    } else {
+      lbl.textContent = `(${_resendSeconds}s)`;
+    }
+  }, 1000);
+}
+async function resendOtp() {
+  const email = document.getElementById('regEmail').value.trim();
+  const name  = document.getElementById('fullname').value.trim();
+  document.getElementById('resendBtn').disabled = true;
+  try {
+    await SA.API.sendOTP(email, name);
+    // clear boxes
+    document.querySelectorAll('.otp-box').forEach(b => { b.value = ''; b.classList.remove('filled'); });
+    document.querySelector('.otp-box').focus();
+    startResendTimer();
+  } catch (err) {
+    document.getElementById('step2ErrMsg').textContent = err.message;
+    document.getElementById('step2Err').classList.remove('hidden');
+  }
+}
+
+/* ── OTP boxes — auto-advance, backspace, paste ─────────── */
+(function setupOtpBoxes() {
+  const boxes = Array.from(document.querySelectorAll('.otp-box'));
+  boxes.forEach((box, i) => {
+    box.addEventListener('input', e => {
+      const val = e.target.value.replace(/\D/g, '');
+      e.target.value = val ? val[0] : '';
+      e.target.classList.toggle('filled', !!val);
+      if (val && i < boxes.length - 1) boxes[i + 1].focus();
+    });
+    box.addEventListener('keydown', e => {
+      if (e.key === 'Backspace' && !box.value && i > 0) {
+        boxes[i - 1].value = '';
+        boxes[i - 1].classList.remove('filled');
+        boxes[i - 1].focus();
+      }
+    });
+    box.addEventListener('paste', e => {
+      e.preventDefault();
+      const digits = (e.clipboardData.getData('text') || '').replace(/\D/g, '').slice(0, 6);
+      digits.split('').forEach((d, j) => {
+        if (boxes[j]) { boxes[j].value = d; boxes[j].classList.add('filled'); }
+      });
+      const next = boxes[Math.min(digits.length, boxes.length - 1)];
+      if (next) next.focus();
+    });
+  });
+})();
+
+function getOtpValue() {
+  return Array.from(document.querySelectorAll('.otp-box')).map(b => b.value).join('');
+}
+
+/* ── Create account ─────────────────────────────────────── */
+async function createAccount() {
+  const otp = getOtpValue();
+  if (otp.length < 6) {
+    document.getElementById('otpErr').classList.remove('hidden');
+    return;
+  }
+  document.getElementById('otpErr').classList.add('hidden');
+
+  const name     = document.getElementById('fullname').value.trim();
+  const email    = document.getElementById('regEmail').value.trim();
+  const password = document.getElementById('regPassword').value;
+  const city     = document.getElementById('citySelect').value || 'Karachi';
+
+  const btn  = document.getElementById('createBtn');
+  const txt  = document.getElementById('createTxt');
+  const spin = document.getElementById('createSpin');
+  btn.disabled = true; txt.textContent = 'Creating…'; spin.classList.remove('hidden');
+
+  try {
+    await SA.API.register(name, email, password, city, otp);
+    spin.classList.add('hidden');
+    document.getElementById('successBox').classList.remove('hidden');
+    btn.style.display = 'none';
+    setTimeout(() => window.location.href = 'dashboard.html', 1200);
+  } catch (err) {
+    spin.classList.add('hidden'); txt.textContent = 'Create Account'; btn.disabled = false;
+    document.getElementById('step2ErrMsg').textContent = err.message;
+    document.getElementById('step2Err').classList.remove('hidden');
+    // Shake OTP boxes
+    document.getElementById('otpBoxes').style.animation = 'none';
+    setTimeout(() => {
+      document.getElementById('otpBoxes').style.animation = '';
+    }, 10);
+  }
+}
+</script>
+</body>
+</html>

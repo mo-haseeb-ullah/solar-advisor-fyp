@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Battery Backup — Solar Advisor</title>
+
+  <!-- ── Google Fonts ── -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+
+  <!-- ── Tailwind CDN + project colour tokens ── -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            solar: { 400: '#fbbf24', 500: '#f59e0b', 600: '#d97706' },
+            flame: { 400: '#fb923c', 500: '#f97316', 600: '#ea580c' },
+            navy:  { 900: '#0f172a', 950: '#060d1a' },
+          },
+          fontFamily: {
+            sans:    ['Inter', 'sans-serif'],
+            display: ['Space Grotesk', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <!-- ── Shared design system ── -->
+  <link rel="stylesheet" href="css/shared.css"/>
+
+  <!-- ── Battery backup page styles (cards, slider, table) ── -->
+  <link rel="stylesheet" href="css/pages/battery-backup.css"/>
+
+  <!-- ── Model → App → Sidebar (load order matters) ── -->
+  <script src="js/model.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/components/sidebar.js"></script>
+  <!-- ── API service — backend integration (Phase 3) ── -->
+  <script src="js/api.js"></script>
+</head>
+
+<body>
+
+  <!-- Sidebar injected here by SA.Sidebar.mount() in the controller -->
+  <div id="sa-sidebar-root"></div>
+
+  <!-- ══════════════════════════════════════════════════
+       MAIN CONTENT AREA
+  ══════════════════════════════════════════════════ -->
+  <div class="sa-main">
+
+    <!-- ── Page top bar ── -->
+    <div class="sa-topbar">
+      <div class="sa-topbar__left">
+        <button class="sa-mob-menu-btn" onclick="SA.Sidebar.open()" aria-label="Open navigation">
+          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+          </svg>
+        </button>
+        <div>
+          <h1 class="sa-page-title">Battery Backup Planner</h1>
+          <!-- Updated dynamically by renderNightSummary() -->
+          <p class="sa-page-subtitle" id="subTitle">Suggest the right battery bank for your night load</p>
+        </div>
+      </div>
+      <div class="sa-topbar__right">
+        <a href="solar-calculator.html" class="sa-btn-ghost sa-btn-sm flex items-center gap-2">
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 17l-5-5m0 0l5-5m-5 5h12"/>
+          </svg>
+          Solar Calculator
+        </a>
+        <button onclick="window.print()" class="sa-btn-primary sa-btn-sm flex items-center gap-2">
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"/>
+          </svg>
+          Download PDF
+        </button>
+      </div>
+    </div><!-- /sa-topbar -->
+
+    <!-- ── No-appliances warning ──
+         Shown when no appliances are saved; demo data is used instead.
+         Toggled by renderNightSummary() in the controller. -->
+    <div id="noBanner"
+         class="hidden card p-5 mb-6 flex items-center gap-4"
+         style="border-color:rgba(245,158,11,.2);background:rgba(245,158,11,.04)">
+      <div class="w-10 h-10 rounded-xl bg-solar-500/15 flex items-center justify-center flex-shrink-0">
+        <svg class="w-5 h-5 text-solar-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+        </svg>
+      </div>
+      <div class="flex-1 min-w-0">
+        <p class="text-sm font-semibold text-white">Using demo appliances</p>
+        <p class="text-xs text-gray-400 mt-0.5">
+          <a href="appliances.html" class="text-solar-400 underline">Add your real appliances</a>
+          for an accurate night-load calculation.
+        </p>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════════════
+         TWO-COLUMN LAYOUT
+         Left (xl:col-span-2) — config, table, cards, detail
+         Right (1 col)        — recommendation, autonomy, financials
+    ══════════════════════════════════════════════════ -->
+    <div class="grid xl:grid-cols-3 gap-6">
+
+      <!-- ── LEFT COLUMN ── -->
+      <div class="xl:col-span-2 space-y-6">
+
+        <!-- ── NIGHT LOAD CONFIGURATION ── -->
+        <div class="card p-6">
+          <h2 class="font-display font-semibold text-white mb-4 flex items-center gap-2">
+            <div class="w-7 h-7 rounded-lg bg-blue-500/15 border border-blue-500/25 flex items-center justify-center">
+              <svg class="w-3.5 h-3.5 text-blue-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                      d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/>
+              </svg>
+            </div>
+            Night Load Configuration
+          </h2>
+
+          <div class="grid sm:grid-cols-2 gap-6">
+            <!-- Night load percentage slider -->
+            <div>
+              <div class="flex justify-between items-center mb-2">
+                <label class="text-sm font-medium text-gray-300">Night Load (% of daily)</label>
+                <!-- Updated live by renderNightSummary() -->
+                <span class="text-base font-bold text-solar-400" id="pctDisplay">60%</span>
+              </div>
+              <!-- oninput triggers recalculate(); init seeds this from appliance categories -->
+              <input type="range" id="nightPct"
+                     min="10" max="90" value="60" step="5"
+                     class="night-slider" oninput="recalculate()"/>
+              <div class="flex justify-between text-xs text-gray-500 mt-1">
+                <span>10%</span><span>Night-heavy usage</span><span>90%</span>
+              </div>
+            </div>
+
+            <!-- Backup duration target -->
+            <div>
+              <label class="block text-sm font-medium text-gray-300 mb-1.5">Backup Duration Target</label>
+              <select id="nightHours" class="field" onchange="recalculate()">
+                <option value="6">6 hours  (10 PM – 4 AM)</option>
+                <option value="8">8 hours  (9 PM – 5 AM)</option>
+                <option value="10">10 hours (8 PM – 6 AM)</option>
+                <option value="12" selected>12 hours (7 PM – 7 AM)</option>
+                <option value="14">14 hours (6 PM – 8 AM)</option>
+                <option value="16">16 hours (5 PM – 9 AM)</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Day / Night split visualisation bar -->
+          <div class="mt-5">
+            <div class="flex justify-between text-xs text-gray-500 mb-1.5">
+              <span>☀ Day load</span>
+              <span>🌙 Night load</span>
+            </div>
+            <div class="h-3 rounded-full overflow-hidden flex" style="background:rgba(255,255,255,.06)">
+              <!-- Night fill grows from right; day fills from left -->
+              <div class="h-full rounded-l-full transition-all duration-500"
+                   style="background:rgba(96,165,250,.6);flex:1"></div>
+              <div class="h-full rounded-r-full transition-all duration-500"
+                   id="splitNight"
+                   style="background:linear-gradient(90deg,#1e3a8a,#3b82f6);width:60%"></div>
+            </div>
+          </div>
+
+          <!-- Quick-glance metrics — injected by renderNightSummary() -->
+          <div class="mt-5 p-4 rounded-xl flex flex-wrap gap-5"
+               style="background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06)">
+            <div>
+              <p class="text-xs text-gray-400">Night Load</p>
+              <p class="text-xl font-display font-bold text-blue-400" id="s_nightKwh">—</p>
+            </div>
+            <div>
+              <p class="text-xs text-gray-400">Avg Night Draw</p>
+              <p class="text-xl font-display font-bold text-purple-400" id="s_nightKw">—</p>
+            </div>
+            <div>
+              <p class="text-xs text-gray-400">Backup Target</p>
+              <p class="text-xl font-display font-bold text-solar-400" id="s_nightHrs">—</p>
+            </div>
+            <div>
+              <p class="text-xs text-gray-400">Day Load</p>
+              <p class="text-xl font-display font-bold text-green-400" id="s_dayKwh">—</p>
+            </div>
+          </div>
+        </div><!-- /config card -->
+
+        <!-- ── APPLIANCE NIGHT BREAKDOWN TABLE ──
+             Shows each appliance with its estimated night usage ratio.
+             NIGHT_RATIO map is in the controller (by category).
+             Injected by renderApplianceTable(). -->
+        <div class="card p-6">
+          <h2 class="font-display font-semibold text-white mb-1 flex items-center gap-2">
+            <svg class="w-4 h-4 text-blue-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2
+                       M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
+            </svg>
+            Appliance Night Usage Estimate
+          </h2>
+          <p class="text-xs text-gray-500 mb-4">
+            Night ratios are estimated from appliance category. Adjust the slider above to override.
+          </p>
+          <div class="overflow-x-auto">
+            <table class="w-full min-w-[480px]">
+              <thead>
+                <tr>
+                  <th class="text-left text-xs font-semibold text-gray-500 uppercase tracking-wider pb-2 pr-3">Appliance</th>
+                  <th class="text-right text-xs font-semibold text-gray-500 uppercase tracking-wider pb-2 pr-4">Load</th>
+                  <th class="text-right text-xs font-semibold text-gray-500 uppercase tracking-wider pb-2 pr-3">Night %</th>
+                  <th class="text-right text-xs font-semibold text-gray-500 uppercase tracking-wider pb-2">Night kWh</th>
+                </tr>
+              </thead>
+              <!-- Rows injected by renderApplianceTable() -->
+              <tbody id="appNightBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- ── BATTERY TECHNOLOGY CARDS (21st.dev Integrations pattern) ──
+             4 cards: Lead-Acid · AGM · Gel · Lithium LFP
+             Injected by renderBatteryCards().
+             Selected card triggers selectBattery() → updates all panels. -->
+        <div>
+          <div class="flex items-center justify-between mb-3">
+            <div>
+              <h2 class="font-display font-semibold text-white">Battery Technologies</h2>
+              <p class="text-xs text-gray-400 mt-0.5">Click a card to select · Best Fit auto-highlighted from your night load</p>
+            </div>
+            <span id="recBadge" class="badge badge-rec hidden">Auto-selected</span>
+          </div>
+          <!-- sm:grid-cols-2 matches the 21st.dev integrations grid -->
+          <div class="grid gap-3 sm:grid-cols-2" id="batCards"></div>
+        </div>
+
+        <!-- ── SELECTED BATTERY DETAIL PANEL ──
+             Left: technical specs table.
+             Right: cost breakdown.
+             Bottom: backup-coverage progress bar.
+             All injected by renderDetail(). -->
+        <div class="card p-6 slide-in" id="detailPanel">
+          <div class="flex items-center justify-between mb-5">
+            <h2 class="font-display font-semibold text-white flex items-center gap-2">
+              <svg class="w-4 h-4 text-solar-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                      d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586l5.414 5.414V19a2 2 0 01-2 2z"/>
+              </svg>
+              <span id="detailTitle">Selected Battery — Detailed Specs</span>
+            </h2>
+            <!-- Shows backup hours for selected battery -->
+            <span id="detailBadge" class="badge badge-solar">— hrs backup</span>
+          </div>
+
+          <div class="grid sm:grid-cols-2 gap-x-8">
+            <!-- Technical spec rows injected by renderDetail() -->
+            <div>
+              <p class="text-xs text-gray-500 font-semibold uppercase tracking-wider mb-3">Technical Specs</p>
+              <div id="specList"></div>
+            </div>
+            <!-- Cost breakdown rows injected by renderDetail() -->
+            <div>
+              <p class="text-xs text-gray-500 font-semibold uppercase tracking-wider mb-3">Cost Breakdown</p>
+              <div id="costList"></div>
+            </div>
+          </div>
+
+          <!-- Backup coverage bar — shows achieved vs target backup hours -->
+          <div class="mt-5 p-4 rounded-xl"
+               style="background:rgba(59,130,246,.04);border:1px solid rgba(59,130,246,.12)">
+            <div class="flex justify-between mb-2">
+              <span class="text-xs text-gray-400">Backup Duration vs Target</span>
+              <span class="text-xs font-semibold" id="coverPct" style="color:#4ade80">— hrs</span>
+            </div>
+            <div class="prog-track">
+              <div class="prog-fill" id="coverBar"
+                   style="width:0%;background:linear-gradient(90deg,#4ade80,#22c55e)"></div>
+            </div>
+            <div class="flex justify-between mt-1.5 text-xs text-gray-500">
+              <span id="genLabel">Backup: —</span>
+              <span id="loadLabel">Target: —</span>
+            </div>
+          </div>
+        </div><!-- /detailPanel -->
+
+      </div><!-- /left column -->
+
+      <!-- ── RIGHT COLUMN ── -->
+      <div class="space-y-5">
+
+        <!-- Recommendation box — pulsing border draws the eye -->
+        <div class="card p-5 rec-pulse" id="recBox"
+             style="border-color:rgba(245,158,11,.4);background:rgba(245,158,11,.05)">
+          <div class="flex items-center gap-2 mb-3">
+            <svg class="w-5 h-5 text-solar-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3
+                       m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547
+                       A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531
+                       c0-.895-.356-1.754-.988-2.386l-.548-.547z"/>
+            </svg>
+            <span class="text-sm font-semibold text-solar-400">Recommendation</span>
+          </div>
+          <!-- Filled by renderRecommendation() -->
+          <p class="text-2xl font-display font-bold gradient-text mb-0.5" id="recName">— Battery</p>
+          <p class="text-sm font-semibold text-white mb-1" id="recModel">— units</p>
+          <p class="text-xs text-gray-400 mb-4" id="recReason">Calculating…</p>
+          <div class="space-y-2" id="recStats"></div>
+          <!-- Budget alternative row — hidden when lead-acid is recommended -->
+          <div id="budgetRow"
+               class="hidden mt-3 pt-3 border-t border-white/5 text-xs flex justify-between items-center">
+            <span id="budgetNote"></span>
+          </div>
+        </div>
+
+        <!-- Autonomy comparison — horizontal bars for all 4 battery types -->
+        <div class="card p-5">
+          <h3 class="font-display font-semibold text-white text-sm mb-4 flex items-center gap-2">
+            <svg class="w-4 h-4 text-blue-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M13 10V3L4 14h7v7l9-11h-7z"/>
+            </svg>
+            Autonomy Comparison
+          </h3>
+          <p class="text-xs text-gray-500 mb-3">Backup hours provided by each technology</p>
+          <!-- Bars injected by renderAutonomy() -->
+          <div id="autonomyList"></div>
+        </div>
+
+        <!-- Financial summary for selected battery -->
+        <div class="card p-5">
+          <h3 class="font-display font-semibold text-white text-sm mb-3">Financial Summary</h3>
+          <!-- Rows injected by renderFinancials() -->
+          <div class="space-y-0" id="finList"></div>
+          <div class="mt-4 pt-4 border-t border-white/5">
+            <div class="flex justify-between text-sm">
+              <span class="text-gray-400">25-yr electricity saving</span>
+              <span class="font-bold text-green-400" id="fin25yr">—</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Next steps — quick navigation -->
+        <div class="card p-5">
+          <h3 class="font-display font-semibold text-white text-sm mb-3">Next Steps</h3>
+          <div class="space-y-2">
+
+            <a href="solar-calculator.html"
+               class="flex items-center gap-3 p-3 rounded-xl hover:bg-white/5 transition-colors cursor-pointer group">
+              <div class="w-8 h-8 rounded-lg bg-solar-500/12 border border-solar-500/20 flex items-center justify-center flex-shrink-0 group-hover:border-solar-500/40 transition-colors">
+                <svg class="w-4 h-4 text-solar-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M12 3v1m0 16v1M3 12h1m16 0h1M5.636 5.636l.707.707M17.657 17.657l.707.707"/>
+                  <circle cx="12" cy="12" r="3"/>
+                </svg>
+              </div>
+              <div>
+                <p class="text-sm font-medium text-white">Solar Calculator</p>
+                <p class="text-xs text-gray-400">Size your solar system</p>
+              </div>
+              <svg class="w-4 h-4 text-gray-500 ml-auto" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+              </svg>
+            </a>
+
+            <a href="appliances.html"
+               class="flex items-center gap-3 p-3 rounded-xl hover:bg-white/5 transition-colors cursor-pointer group">
+              <div class="w-8 h-8 rounded-lg bg-blue-500/12 border border-blue-500/20 flex items-center justify-center flex-shrink-0 group-hover:border-blue-500/40 transition-colors">
+                <svg class="w-4 h-4 text-blue-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2"/>
+                </svg>
+              </div>
+              <div>
+                <p class="text-sm font-medium text-white">Edit Appliances</p>
+                <p class="text-xs text-gray-400">Refine your load data</p>
+              </div>
+              <svg class="w-4 h-4 text-gray-500 ml-auto" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+              </svg>
+            </a>
+
+            <a href="dashboard.html"
+               class="flex items-center gap-3 p-3 rounded-xl hover:bg-white/5 transition-colors cursor-pointer group">
+              <div class="w-8 h-8 rounded-lg bg-green-500/12 border border-green-500/20 flex items-center justify-center flex-shrink-0 group-hover:border-green-500/40 transition-colors">
+                <svg class="w-4 h-4 text-green-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10"/>
+                </svg>
+              </div>
+              <div>
+                <p class="text-sm font-medium text-white">Dashboard Overview</p>
+                <p class="text-xs text-gray-400">Full energy summary</p>
+              </div>
+              <svg class="w-4 h-4 text-gray-500 ml-auto" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+              </svg>
+            </a>
+
+          </div>
+        </div><!-- /next steps -->
+
+      </div><!-- /right column -->
+    </div><!-- /grid -->
+  </div><!-- /sa-main -->
+
+  <!-- ── Battery backup controller (no inline logic above) ── -->
+  <script src="js/controllers/battery-backup.js"></script>
+
+</body>
+</html>

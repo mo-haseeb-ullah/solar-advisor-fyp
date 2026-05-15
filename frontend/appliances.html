@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Appliance Manager — Solar Advisor</title>
+
+  <!-- ── Fonts ── -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+
+  <!-- ── Tailwind CDN ── -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            solar: { 400: '#fbbf24', 500: '#f59e0b', 600: '#d97706', 700: '#b45309' },
+            flame: { 400: '#fb923c', 500: '#f97316', 600: '#ea580c' },
+            navy:  { 900: '#0f172a', 950: '#060d1a' },
+          },
+          fontFamily: {
+            sans:    ['Inter', 'sans-serif'],
+            display: ['Space Grotesk', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <!-- ── Shared design system ── -->
+  <link rel="stylesheet" href="css/shared.css"/>
+  <!-- ── Appliance-page styles (cards, table, form, validation) ── -->
+  <link rel="stylesheet" href="css/pages/appliances.css"/>
+
+  <!-- ── Model + bootstrap ── -->
+  <script src="js/model.js"></script>
+  <script src="js/app.js"></script>
+  <!-- ── Sidebar (no navbar on dashboard pages) ── -->
+  <script src="js/components/sidebar.js"></script>
+  <!-- ── API service — backend integration (Phase 3) ── -->
+  <script src="js/api.js"></script>
+</head>
+<body>
+
+<!-- ── Sidebar injected here ── -->
+<div id="sa-sidebar-root"></div>
+
+<!-- ══════════════════════════════════════════
+     MAIN CONTENT
+     ══════════════════════════════════════════ -->
+<div class="sa-main">
+
+  <!-- ── Topbar ── -->
+  <div class="sa-topbar">
+    <div class="sa-topbar__left">
+      <button class="sa-mob-menu-btn" onclick="SA.Sidebar.open()" aria-label="Open navigation">
+        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+        </svg>
+      </button>
+      <div>
+        <h1 class="sa-page-title">Appliance Manager</h1>
+        <p class="sa-page-subtitle">Add your home appliances to calculate energy consumption</p>
+      </div>
+    </div>
+    <div class="sa-topbar__right">
+      <button onclick="exportJSON()" class="sa-btn-ghost sa-btn-sm flex items-center gap-2">
+        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+        </svg>
+        Export
+      </button>
+      <button onclick="openModal()" class="sa-btn-primary sa-btn-sm flex items-center gap-2">
+        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+        </svg>
+        Add Appliance
+      </button>
+    </div>
+  </div>
+
+  <div class="grid xl:grid-cols-3 gap-6">
+    <div class="xl:col-span-2 space-y-6">
+
+      <!-- ══ QUICK-ADD CARDS — 21st.dev integrations pattern ══ -->
+      <div class="card p-6">
+        <div class="flex items-center justify-between mb-1">
+          <h2 class="font-display font-semibold text-white text-base">Quick Add Common Appliances</h2>
+          <span class="text-xs text-gray-500">Click a card to add instantly</span>
+        </div>
+        <p class="text-sm text-gray-400 mb-5">Pre-loaded with standard Pakistani household wattages.</p>
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-3" id="quickCards">
+          <!-- injected by JS -->
+        </div>
+      </div>
+
+      <!-- ══ CUSTOM FORM ══ -->
+      <div class="card p-6">
+        <div class="flex items-center gap-3 mb-5">
+          <div class="w-9 h-9 rounded-xl flex items-center justify-center"
+               style="background:rgba(245,158,11,.15);border:1px solid rgba(245,158,11,.25)">
+            <svg class="w-4 h-4 text-solar-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+            </svg>
+          </div>
+          <div>
+            <h2 class="font-display font-semibold text-white text-base">Add Custom Appliance</h2>
+            <p class="text-xs text-gray-400">Fill in the details for any appliance not listed above</p>
+          </div>
+        </div>
+
+        <form id="applianceForm" novalidate>
+          <div class="grid sm:grid-cols-2 gap-4">
+
+            <!-- Appliance name -->
+            <div class="sm:col-span-2">
+              <label class="block text-sm font-medium text-gray-300 mb-1.5" for="appName">
+                Appliance Name <span class="text-red-400">*</span>
+              </label>
+              <div class="relative">
+                <div class="absolute inset-y-0 left-3 flex items-center pointer-events-none">
+                  <svg class="w-4 h-4 text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+                  </svg>
+                </div>
+                <input id="appName" type="text" class="field pl-9 pr-9"
+                       placeholder="e.g. Split AC 1.5 Ton" maxlength="60"
+                       oninput="validateName()" onblur="validateName(true)"/>
+                <div id="nameCheck" class="absolute inset-y-0 right-3 flex items-center hidden">
+                  <svg class="w-4 h-4 text-green-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                  </svg>
+                </div>
+              </div>
+              <div id="nameErr" class="err-msg">Appliance name is required (2–60 characters).</div>
+              <div class="hint-msg">E.g. "Samsung Fridge 300L", "Ceiling Fan", "LED Lights (10 bulbs)"</div>
+            </div>
+
+            <!-- Category -->
+            <div>
+              <label class="block text-sm font-medium text-gray-300 mb-1.5" for="appCategory">Category</label>
+              <select id="appCategory" class="field">
+                <option value="">Select category…</option>
+                <option value="cooling">Cooling / AC</option>
+                <option value="heating">Heating</option>
+                <option value="kitchen">Kitchen</option>
+                <option value="entertainment">Entertainment</option>
+                <option value="lighting">Lighting</option>
+                <option value="washing">Washing / Laundry</option>
+                <option value="pumping">Water Pumping</option>
+                <option value="other">Other</option>
+              </select>
+              <div class="hint-msg">Optional — used for breakdown charts</div>
+            </div>
+
+            <!-- Quantity -->
+            <div>
+              <label class="block text-sm font-medium text-gray-300 mb-1.5" for="appQty">
+                Quantity <span class="text-red-400">*</span>
+              </label>
+              <div class="flex items-center gap-2">
+                <button type="button" onclick="changeQty(-1)"
+                        class="btn-ghost w-9 h-10 flex items-center justify-center flex-shrink-0 text-lg font-bold">−</button>
+                <input id="appQty" type="number" class="field text-center" value="1" min="1" max="100"
+                       oninput="validateQty()" onblur="validateQty(true)"/>
+                <button type="button" onclick="changeQty(1)"
+                        class="btn-ghost w-9 h-10 flex items-center justify-center flex-shrink-0 text-lg font-bold">+</button>
+              </div>
+              <div id="qtyErr" class="err-msg">Quantity must be between 1 and 100.</div>
+            </div>
+
+            <!-- Wattage -->
+            <div>
+              <label class="block text-sm font-medium text-gray-300 mb-1.5" for="appWatt">
+                Wattage (W) <span class="text-red-400">*</span>
+              </label>
+              <div class="relative">
+                <input id="appWatt" type="number" class="field pr-12" placeholder="e.g. 1500"
+                       min="1" max="20000" oninput="validateWatt();updateLiveCalc()" onblur="validateWatt(true)"/>
+                <span class="absolute inset-y-0 right-3 flex items-center text-sm text-gray-400 pointer-events-none font-medium">W</span>
+              </div>
+              <div id="wattErr" class="err-msg">Wattage must be between 1 and 20,000 W.</div>
+              <div class="hint-msg" id="wattHint">Check the label on your appliance or user manual</div>
+            </div>
+
+            <!-- Hours per day -->
+            <div>
+              <label class="block text-sm font-medium text-gray-300 mb-1.5" for="appHours">
+                Hours / Day <span class="text-red-400">*</span>
+              </label>
+              <div class="relative">
+                <input id="appHours" type="number" class="field pr-16" placeholder="e.g. 8"
+                       min="0.1" max="24" step="0.5"
+                       oninput="validateHours();updateLiveCalc()" onblur="validateHours(true)"/>
+                <span class="absolute inset-y-0 right-3 flex items-center text-sm text-gray-400 pointer-events-none font-medium">hrs</span>
+              </div>
+              <div id="hoursErr" class="err-msg">Hours must be between 0.1 and 24.</div>
+              <div class="hint-msg">Average daily usage hours</div>
+            </div>
+
+            <!-- Days per week -->
+            <div>
+              <label class="block text-sm font-medium text-gray-300 mb-1.5" for="appDays">Days / Week</label>
+              <select id="appDays" class="field">
+                <option value="7">7 days (Every day)</option>
+                <option value="6">6 days</option>
+                <option value="5">5 days (Weekdays)</option>
+                <option value="3">3 days</option>
+                <option value="1">1 day (Weekly)</option>
+              </select>
+            </div>
+
+          </div>
+
+          <!-- Live calculation preview -->
+          <div id="livePreview" class="hidden mt-5 p-4 rounded-xl border border-solar-500/20"
+               style="background:rgba(245,158,11,.05)">
+            <p class="text-xs text-gray-400 mb-3 font-medium">Live Calculation Preview</p>
+            <div class="grid grid-cols-3 gap-4">
+              <div>
+                <p class="text-xs text-gray-500">Total Wattage</p>
+                <p class="text-lg font-display font-bold text-solar-400" id="prevTotalW">— W</p>
+              </div>
+              <div>
+                <p class="text-xs text-gray-500">Daily kWh</p>
+                <p class="text-lg font-display font-bold text-solar-400" id="prevDailyKwh">— kWh</p>
+              </div>
+              <div>
+                <p class="text-xs text-gray-500">Monthly kWh</p>
+                <p class="text-lg font-display font-bold text-flame-400" id="prevMonthlyKwh">— kWh</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Form actions -->
+          <div class="flex gap-3 mt-6">
+            <button type="button" onclick="resetForm()" class="btn-ghost px-5 py-2.5 text-sm flex items-center gap-2">
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+              </svg>
+              Reset
+            </button>
+            <button type="submit" id="addBtn" class="btn-primary px-6 py-2.5 text-sm flex items-center gap-2 flex-1 justify-center">
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+              </svg>
+              Add to List
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- ══ APPLIANCE TABLE ══ -->
+      <div class="card p-6">
+        <div class="flex items-center justify-between mb-4">
+          <div class="flex items-center gap-3">
+            <h2 class="font-display font-semibold text-white text-base">Your Appliances</h2>
+            <span id="countBadge" class="badge badge-solar">0 items</span>
+          </div>
+          <button onclick="clearAll()" id="clearBtn"
+                  class="btn-danger px-3 py-1.5 text-xs hidden flex items-center gap-1.5">
+            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+            </svg>
+            Clear All
+          </button>
+        </div>
+
+        <!-- Empty state -->
+        <div id="emptyState" class="py-16 text-center">
+          <div class="w-16 h-16 rounded-2xl mx-auto mb-4 flex items-center justify-center"
+               style="background:rgba(245,158,11,.08);border:1px solid rgba(245,158,11,.15)">
+            <svg class="w-8 h-8 text-solar-500/50" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
+            </svg>
+          </div>
+          <p class="text-gray-400 font-medium">No appliances added yet</p>
+          <p class="text-gray-500 text-sm mt-1">Use the quick-add cards above or fill the custom form</p>
+        </div>
+
+        <!-- Table (shown when appliances exist) -->
+        <div id="tableWrap" class="hidden overflow-x-auto -mx-2">
+          <table class="w-full min-w-[640px]">
+            <thead>
+              <tr class="text-xs text-gray-500 uppercase tracking-wider">
+                <th class="text-left pb-3 pl-2">Appliance</th>
+                <th class="text-center pb-3">Qty</th>
+                <th class="text-right pb-3">Wattage</th>
+                <th class="text-right pb-3">Total W</th>
+                <th class="text-right pb-3">Hrs/Day</th>
+                <th class="text-right pb-3">Daily kWh</th>
+                <th class="text-right pb-3">Mo. kWh</th>
+                <th class="text-right pb-3 pr-2">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="applianceTable"></tbody>
+          </table>
+        </div>
+
+        <!-- Table footer totals -->
+        <div id="tableTotals" class="hidden mt-4 pt-4 border-t border-white/5 grid grid-cols-3 gap-4">
+          <div class="text-center">
+            <p class="text-xs text-gray-500">Total Connected Load</p>
+            <p class="text-xl font-display font-bold text-solar-400" id="totTotalW">0 W</p>
+          </div>
+          <div class="text-center">
+            <p class="text-xs text-gray-500">Daily Consumption</p>
+            <p class="text-xl font-display font-bold gradient-text" id="totDailyKwh">0 kWh</p>
+          </div>
+          <div class="text-center">
+            <p class="text-xs text-gray-500">Monthly Consumption</p>
+            <p class="text-xl font-display font-bold text-flame-400" id="totMonthlyKwh">0 kWh</p>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /left col -->
+
+    <!-- ══ RIGHT: SUMMARY PANEL ══ -->
+    <div class="space-y-5">
+
+      <!-- Consumption summary -->
+      <div class="card p-5">
+        <h3 class="font-display font-semibold text-white text-sm mb-4 flex items-center gap-2">
+          <svg class="w-4 h-4 text-solar-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
+          </svg>
+          Consumption Summary
+        </h3>
+        <div class="space-y-3">
+          <div class="kpi-card kpi-solar">
+            <p class="text-xs text-gray-400">Daily Consumption</p>
+            <p class="text-2xl font-display font-bold text-solar-400 mt-1" id="s_daily">0 kWh</p>
+            <div class="usage-bar"><div class="usage-fill" id="s_dailyBar" style="width:0%"></div></div>
+          </div>
+          <div class="kpi-card kpi-flame">
+            <p class="text-xs text-gray-400">Monthly Consumption</p>
+            <p class="text-2xl font-display font-bold text-flame-400 mt-1" id="s_monthly">0 kWh</p>
+          </div>
+          <div class="kpi-card kpi-blue">
+            <p class="text-xs text-gray-400">Annual Consumption</p>
+            <p class="text-2xl font-display font-bold text-blue-400 mt-1" id="s_annual">0 kWh</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Solar estimate -->
+      <div class="card p-5">
+        <h3 class="font-display font-semibold text-white text-sm mb-4 flex items-center gap-2">
+          <svg class="w-4 h-4 text-solar-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <circle cx="12" cy="12" r="4"/>
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+          </svg>
+          Estimated Solar Need
+        </h3>
+        <div class="space-y-3">
+          <div class="kpi-card kpi-green">
+            <p class="text-xs text-gray-400">Recommended System Size</p>
+            <p class="text-2xl font-display font-bold text-green-400 mt-1" id="s_sysSize">— kW</p>
+            <p class="text-xs text-gray-500 mt-1">Based on Karachi (5.8 PSH)</p>
+          </div>
+          <div class="flex flex-col gap-2">
+            <div class="flex justify-between text-sm">
+              <span class="text-gray-400">Panels needed (~500W)</span>
+              <span class="font-medium text-white" id="s_panels">—</span>
+            </div>
+            <div class="flex justify-between text-sm">
+              <span class="text-gray-400">Est. system cost</span>
+              <span class="font-medium text-solar-400" id="s_cost">—</span>
+            </div>
+            <div class="flex justify-between text-sm">
+              <span class="text-gray-400">Monthly saving</span>
+              <span class="font-medium text-green-400" id="s_saving">—</span>
+            </div>
+            <div class="flex justify-between text-sm">
+              <span class="text-gray-400">Payback period</span>
+              <span class="font-medium text-blue-400" id="s_payback">—</span>
+            </div>
+          </div>
+        </div>
+        <a href="solar-calculator.html" class="btn-primary w-full mt-4 py-2.5 text-sm flex items-center justify-center gap-2">
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+          </svg>
+          Full Solar Calculator
+        </a>
+      </div>
+
+      <!-- Category breakdown -->
+      <div class="card p-5">
+        <h3 class="font-display font-semibold text-white text-sm mb-4 flex items-center gap-2">
+          <svg class="w-4 h-4 text-solar-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 3.055A9.001 9.001 0 1020.945 13H11V3.055z"/>
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.488 9H15V3.512A9.025 9.025 0 0120.488 9z"/>
+          </svg>
+          Category Breakdown
+        </h3>
+        <div id="breakdownList" class="space-y-2.5">
+          <p class="text-sm text-gray-500 text-center py-4">Add appliances to see breakdown</p>
+        </div>
+      </div>
+
+      <!-- Pro tips -->
+      <div class="card p-5" style="border-color:rgba(245,158,11,.12)">
+        <h3 class="font-display font-semibold text-white text-sm mb-3 flex items-center gap-2">
+          <svg class="w-4 h-4 text-solar-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/>
+          </svg>
+          Pro Tips
+        </h3>
+        <ul class="space-y-2 text-xs text-gray-400">
+          <li class="flex items-start gap-2"><span class="text-solar-400 font-bold mt-0.5">→</span> Check the wattage label on your appliance for exact values</li>
+          <li class="flex items-start gap-2"><span class="text-solar-400 font-bold mt-0.5">→</span> AC units: 1 ton ≈ 1200W, 1.5 ton ≈ 1800W, 2 ton ≈ 2400W</li>
+          <li class="flex items-start gap-2"><span class="text-solar-400 font-bold mt-0.5">→</span> Inverter ACs use 30–40% less than conventional ones</li>
+          <li class="flex items-start gap-2"><span class="text-solar-400 font-bold mt-0.5">→</span> Enter actual usage hours, not just when it's "on"</li>
+        </ul>
+      </div>
+
+    </div><!-- /right -->
+  </div>
+
+</div><!-- /.sa-main -->
+
+<!-- ══ EDIT / ADD MODAL ══ -->
+<div id="editModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 hidden">
+  <div class="absolute inset-0 bg-black/60 backdrop-blur-sm" onclick="closeModal()"></div>
+  <div class="relative card w-full max-w-md p-6 shadow-2xl" style="background:#0d1929">
+    <div class="flex items-center justify-between mb-5">
+      <h3 class="font-display font-semibold text-white" id="modalTitle">Edit Appliance</h3>
+      <button onclick="closeModal()"
+              class="w-8 h-8 rounded-lg glass flex items-center justify-center cursor-pointer hover:bg-white/10 transition-colors">
+        <svg class="w-4 h-4 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+        </svg>
+      </button>
+    </div>
+    <div class="space-y-4">
+      <div>
+        <label class="block text-sm font-medium text-gray-300 mb-1.5">Appliance Name <span class="text-red-400">*</span></label>
+        <input id="m_name" type="text" class="field" placeholder="Appliance name"/>
+        <div id="m_nameErr" class="err-msg">Name is required (2–60 chars).</div>
+      </div>
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="block text-sm font-medium text-gray-300 mb-1.5">Quantity <span class="text-red-400">*</span></label>
+          <input id="m_qty" type="number" class="field" min="1" max="100" value="1"/>
+          <div id="m_qtyErr" class="err-msg">1–100</div>
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-gray-300 mb-1.5">Wattage (W) <span class="text-red-400">*</span></label>
+          <input id="m_watt" type="number" class="field" min="1" max="20000" placeholder="W"/>
+          <div id="m_wattErr" class="err-msg">1–20,000 W</div>
+        </div>
+      </div>
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="block text-sm font-medium text-gray-300 mb-1.5">Hours/Day <span class="text-red-400">*</span></label>
+          <input id="m_hours" type="number" class="field" min="0.1" max="24" step="0.5" placeholder="hrs"/>
+          <div id="m_hoursErr" class="err-msg">0.1–24 hrs</div>
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-gray-300 mb-1.5">Days/Week</label>
+          <select id="m_days" class="field">
+            <option value="7">7 days</option><option value="6">6 days</option>
+            <option value="5">5 days</option><option value="3">3 days</option><option value="1">1 day</option>
+          </select>
+        </div>
+      </div>
+    </div>
+    <input type="hidden" id="m_editId"/>
+    <div class="flex gap-3 mt-6">
+      <button onclick="closeModal()" class="btn-ghost flex-1 py-2.5 text-sm">Cancel</button>
+      <button onclick="saveEdit()" class="btn-primary flex-1 py-2.5 text-sm">Save Changes</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── Appliances controller ── -->
+<script src="js/controllers/appliances.js"></script>
+
+</body>
+</html>

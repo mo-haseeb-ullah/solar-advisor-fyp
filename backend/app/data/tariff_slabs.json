@@ -1,0 +1,79 @@
+{
+  "fiscal_year": "2024-25",
+  "source": "NEPRA Determination (Residential B-1 tariff)",
+  "billing_type": "block",
+  "note": "BLOCK tariff: ALL units billed at the rate of the highest slab crossed. Exception: protected consumers (<=50 units every month of the year) billed at lifeline rate.",
+
+  "energy_slabs": [
+    {
+      "id": "protected",
+      "label": "Protected / Lifeline",
+      "min_units": 0,
+      "max_units": 50,
+      "rate_per_kwh": 3.95,
+      "condition": "Only applies if household consumes <=50 units in every single month of the year"
+    },
+    {
+      "id": "slab_1",
+      "label": "Slab 1",
+      "min_units": 1,
+      "max_units": 100,
+      "rate_per_kwh": 7.74
+    },
+    {
+      "id": "slab_2",
+      "label": "Slab 2",
+      "min_units": 101,
+      "max_units": 200,
+      "rate_per_kwh": 10.06
+    },
+    {
+      "id": "slab_3",
+      "label": "Slab 3",
+      "min_units": 201,
+      "max_units": 300,
+      "rate_per_kwh": 12.15
+    },
+    {
+      "id": "slab_4",
+      "label": "Slab 4",
+      "min_units": 301,
+      "max_units": 700,
+      "rate_per_kwh": 17.59
+    },
+    {
+      "id": "slab_5",
+      "label": "Slab 5",
+      "min_units": 701,
+      "max_units": null,
+      "rate_per_kwh": 20.69
+    }
+  ],
+
+  "additional_charges": {
+    "fuel_cost_adjustment_per_kwh": 3.23,
+    "gst_percent": 17.0,
+    "electricity_duty_percent": 1.5,
+    "nj_surcharge_percent": 0.43,
+    "meter_rent_flat": 40.0,
+    "tv_fee_flat": 35.0,
+    "note": "FCA changes every month via NEPRA notification. 3.23 is the approximate average for 2024."
+  },
+
+  "net_metering": {
+    "buyback_rate_per_kwh": 19.32,
+    "policy": "NEPRA Net Metering Regulations 2015 (amended 2022)",
+    "registration_fee": 35000,
+    "eligible_discos": ["LESCO","IESCO","GEPCO","FESCO","MEPCO","PESCO","HESCO","QESCO","SEPCO"]
+  },
+
+  "solar_reference": {
+    "grid_emission_factor_kg_per_kwh": 0.46,
+    "tree_absorbs_kg_co2_per_year": 21.77,
+    "avg_car_emits_kg_co2_per_year": 4600,
+    "default_system_efficiency": 0.85,
+    "default_safety_margin": 1.25,
+    "default_panel_watt": 500,
+    "cost_per_kw_installed_rs": 185000
+  }
+}

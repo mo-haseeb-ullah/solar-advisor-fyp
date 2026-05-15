@@ -1,0 +1,102 @@
+/* ═══════════════════════════════════════════════════════════
+   SOLAR ADVISOR — SOLAR CALCULATOR PAGE STYLES
+   Only calculator-specific rules.
+   ═══════════════════════════════════════════════════════════ */
+
+/* ── Legacy aliases ──────────────────────────────────────────── */
+.card  { background: #0d1929; border: 1px solid rgba(255,255,255,.07); border-radius: 16px; }
+.field {
+  background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.10);
+  color: #fff; border-radius: 10px; padding: 10px 14px; font-size: 14px; width: 100%;
+  transition: all .2s; font-family: 'Inter', sans-serif;
+}
+.field:focus { outline: none; border-color: rgba(245,158,11,.7); box-shadow: 0 0 0 3px rgba(245,158,11,.1); }
+select.field option { background: #0f172a; color: #fff; }
+.btn-primary {
+  background: linear-gradient(135deg,#f59e0b,#f97316); border: none; color: #fff;
+  font-weight: 600; border-radius: 10px; cursor: pointer; transition: all .2s;
+  font-family: 'Inter', sans-serif; display: inline-flex; align-items: center;
+}
+.btn-primary:hover { opacity: .9; transform: translateY(-1px); box-shadow: 0 8px 24px rgba(245,158,11,.3); }
+.btn-ghost {
+  background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.1); color: #fff;
+  font-weight: 500; border-radius: 10px; cursor: pointer; transition: all .2s; font-family: 'Inter', sans-serif;
+}
+.btn-ghost:hover { background: rgba(255,255,255,.1); }
+.badge { display: inline-flex; align-items: center; padding: 2px 9px; border-radius: 20px; font-size: 11px; font-weight: 600; }
+.badge-rec { background: rgba(245,158,11,.15); color: #fbbf24; border: 1px solid rgba(245,158,11,.35); font-size: 10px; padding: 2px 7px; }
+
+/* ── System comparison cards (21st.dev Integrations pattern) ─── */
+.sys-card {
+  background: #0d1929;
+  border: 1px solid rgba(255,255,255,.08);
+  border-radius: 14px;
+  padding: 24px;
+  cursor: pointer;
+  transition: all .22s;
+  position: relative;
+  overflow: hidden;
+}
+.sys-card:hover { border-color: rgba(245,158,11,.35); transform: translateY(-3px); box-shadow: 0 20px 40px rgba(0,0,0,.35); }
+.sys-card.recommended { border-color: rgba(245,158,11,.5);  box-shadow: 0 0 30px rgba(245,158,11,.12); }
+.sys-card.selected    { border-color: rgba(245,158,11,.8);  box-shadow: 0 0 40px rgba(245,158,11,.20); }
+
+/* Icon — *:size-10 pattern */
+.sys-icon { width: 40px; height: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+
+/* Body — space-y-2 py-6 pattern */
+.sys-body { padding: 16px 0; display: flex; flex-direction: column; gap: 6px; }
+.sys-title { font-size: 16px; font-weight: 600; font-family: 'Space Grotesk', sans-serif; }
+.sys-desc  { font-size: 13px; color: #94a3b8; line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+/* Footer — border-t border-dashed pt-6 pattern */
+.sys-footer { border-top: 1px dashed rgba(255,255,255,.10); padding-top: 16px; display: flex; align-items: center; justify-content: space-between; }
+.sys-btn {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 6px 10px; border-radius: 8px; font-size: 12px; font-weight: 500;
+  background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.10);
+  color: #94a3b8; cursor: pointer; transition: all .2s;
+}
+.sys-btn:hover { background: rgba(255,255,255,.12); color: #fff; }
+.sys-btn.active-btn { background: linear-gradient(135deg,rgba(245,158,11,.2),rgba(249,115,22,.15)); border-color: rgba(245,158,11,.4); color: #fbbf24; }
+
+/* ChevronRight — !size-3.5 opacity-50 pattern */
+.chevron { width: 14px; height: 14px; opacity: .50; flex-shrink: 0; }
+
+/* ── Spec / metric rows ───────────────────────────────────────── */
+.metric-row { display: flex; justify-content: space-between; align-items: center; padding: 9px 0; border-bottom: 1px solid rgba(255,255,255,.05); }
+.metric-row:last-child { border-bottom: none; }
+
+/* ── Comparison table ────────────────────────────────────────── */
+.cmp-head  { font-size: 11px; font-weight: 600; color: #64748b; text-transform: uppercase; letter-spacing: .05em; padding: 8px 0; }
+.cmp-cell  { padding: 10px 0; font-size: 13px; border-bottom: 1px solid rgba(255,255,255,.04); text-align: center; }
+.cmp-label { text-align: left; color: #94a3b8; font-size: 13px; }
+
+/* ── Roof feasibility grid ───────────────────────────────────── */
+.roof-cell { width: 18px; height: 14px; border-radius: 2px; border: 1px solid rgba(255,255,255,.08); transition: background .3s; }
+.roof-cell.has-panel         { background: linear-gradient(135deg,#1a3a8a,#0f2264); border-color: #2d4a9a; }
+.roof-cell.recommended-panel { background: linear-gradient(135deg,#1e40af,#1e3a8f); }
+
+/* ── Progress track ──────────────────────────────────────────── */
+.prog-track { height: 5px; border-radius: 4px; background: rgba(255,255,255,.07); overflow: hidden; }
+.prog-fill  { height: 100%; border-radius: 4px; transition: width .6s ease; }
+
+/* ── Animations ──────────────────────────────────────────────── */
+@keyframes slideIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+.slide-in { animation: slideIn .4s ease forwards; }
+
+/* ── Light mode overrides ─────────────────────────────────────── */
+html:not(.dark) .card     { background: #fff; border-color: rgba(0,0,0,.08); }
+html:not(.dark) .sys-card { background: #fff; border-color: rgba(0,0,0,.08); }
+html:not(.dark) .sys-footer { border-color: rgba(0,0,0,.10); }
+html:not(.dark) .sys-btn  { background: rgba(0,0,0,.04); border-color: rgba(0,0,0,.10); color: #64748b; }
+html:not(.dark) .sys-btn:hover { background: rgba(0,0,0,.08); color: #0f172a; }
+html:not(.dark) .field    { background: rgba(0,0,0,.04); border-color: rgba(0,0,0,.12); color: #0f172a; }
+html:not(.dark) select.field option { background: #fff; color: #0f172a; }
+html:not(.dark) .metric-row { border-color: rgba(0,0,0,.05); }
+html:not(.dark) .cmp-cell { border-color: rgba(0,0,0,.05); }
+html:not(.dark) .roof-cell { border-color: rgba(0,0,0,.10); }
+html:not(.dark) .prog-track { background: rgba(0,0,0,.08); }
+html:not(.dark) .text-gray-400 { color: #64748b; }
+html:not(.dark) .text-gray-500 { color: #94a3b8; }
+html:not(.dark) .text-gray-300 { color: #374151; }

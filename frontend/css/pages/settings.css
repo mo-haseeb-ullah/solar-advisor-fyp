@@ -1,0 +1,226 @@
+/* ═══════════════════════════════════════════════════════════
+   SOLAR ADVISOR — SETTINGS PAGE STYLES
+   ═══════════════════════════════════════════════════════════ */
+
+/* ── Section card ─────────────────────────────────────────── */
+.settings-section {
+  background: var(--card-bg, rgba(255,255,255,.04));
+  border: 1px solid var(--card-border, rgba(255,255,255,.08));
+  border-radius: 16px;
+  padding: 24px;
+  margin-bottom: 20px;
+}
+
+html:not(.dark) .settings-section {
+  background: #fff;
+  border-color: rgba(0,0,0,.07);
+  box-shadow: 0 1px 4px rgba(0,0,0,.06);
+}
+
+/* ── Section heading ──────────────────────────────────────── */
+.settings-section__title {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 15px;
+  font-weight: 600;
+  color: #fff;
+  margin-bottom: 4px;
+}
+
+html:not(.dark) .settings-section__title { color: #0f172a; }
+
+.settings-section__desc {
+  font-size: 12px;
+  color: #6b7280;
+  margin-bottom: 20px;
+}
+
+/* ── Form field ───────────────────────────────────────────── */
+.settings-field {
+  margin-bottom: 16px;
+}
+
+.settings-label {
+  display: block;
+  font-size: 12px;
+  font-weight: 500;
+  color: #9ca3af;
+  margin-bottom: 6px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.settings-input,
+.settings-select {
+  width: 100%;
+  background: rgba(255,255,255,.05);
+  border: 1px solid rgba(255,255,255,.10);
+  border-radius: 10px;
+  padding: 10px 14px;
+  font-size: 14px;
+  color: #fff;
+  transition: border-color .2s, box-shadow .2s;
+  outline: none;
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+.settings-input:focus,
+.settings-select:focus {
+  border-color: rgba(245,158,11,.50);
+  box-shadow: 0 0 0 3px rgba(245,158,11,.10);
+}
+
+.settings-input:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+}
+
+html:not(.dark) .settings-input,
+html:not(.dark) .settings-select {
+  background: #f8fafc;
+  border-color: #e2e8f0;
+  color: #0f172a;
+}
+
+html:not(.dark) .settings-input:focus,
+html:not(.dark) .settings-select:focus {
+  border-color: #f59e0b;
+}
+
+/* ── Divider ──────────────────────────────────────────────── */
+.settings-divider {
+  border: none;
+  border-top: 1px solid rgba(255,255,255,.06);
+  margin: 20px 0;
+}
+
+html:not(.dark) .settings-divider { border-color: #f1f5f9; }
+
+/* ── Toggle switch ────────────────────────────────────────── */
+.toggle-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 0;
+}
+
+.toggle-switch {
+  position: relative;
+  width: 44px;
+  height: 24px;
+  flex-shrink: 0;
+}
+
+.toggle-switch input { opacity: 0; width: 0; height: 0; }
+
+.toggle-slider {
+  position: absolute;
+  inset: 0;
+  background: rgba(255,255,255,.12);
+  border-radius: 12px;
+  cursor: pointer;
+  transition: background .2s;
+}
+
+.toggle-slider::before {
+  content: '';
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  left: 3px;
+  top: 3px;
+  background: #fff;
+  border-radius: 50%;
+  transition: transform .2s;
+}
+
+.toggle-switch input:checked + .toggle-slider {
+  background: linear-gradient(135deg, #f59e0b, #f97316);
+}
+
+.toggle-switch input:checked + .toggle-slider::before {
+  transform: translateX(20px);
+}
+
+/* ── KPI stat row ─────────────────────────────────────────── */
+.stat-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 0;
+  border-bottom: 1px solid rgba(255,255,255,.05);
+}
+
+.stat-row:last-child { border-bottom: none; }
+
+html:not(.dark) .stat-row { border-color: #f1f5f9; }
+
+/* ── Danger zone button ───────────────────────────────────── */
+.btn-danger {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 18px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  border: 1px solid rgba(239,68,68,.35);
+  background: rgba(239,68,68,.08);
+  color: #f87171;
+  transition: background .2s, border-color .2s;
+}
+
+.btn-danger:hover {
+  background: rgba(239,68,68,.15);
+  border-color: rgba(239,68,68,.55);
+}
+
+/* ── Avatar big ───────────────────────────────────────────── */
+.settings-avatar {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #f59e0b, #f97316);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 24px;
+  font-weight: 700;
+  color: #fff;
+  flex-shrink: 0;
+}
+
+/* ── Toast override position for settings ─────────────────── */
+#settings-toast {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  z-index: 9999;
+  padding: 12px 20px;
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 500;
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity .25s, transform .25s;
+  pointer-events: none;
+}
+
+#settings-toast.show {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+#settings-toast.success {
+  background: rgba(34,197,94,.15);
+  border: 1px solid rgba(34,197,94,.35);
+  color: #4ade80;
+}
+
+#settings-toast.error {
+  background: rgba(239,68,68,.15);
+  border: 1px solid rgba(239,68,68,.35);
+  color: #f87171;
+}

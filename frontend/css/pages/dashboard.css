@@ -1,0 +1,76 @@
+/* ═══════════════════════════════════════════════════════════
+   SOLAR ADVISOR — DASHBOARD PAGE STYLES
+   Only dashboard-specific rules. Shared tokens and components
+   (buttons, cards, sidebar, topbar) are in css/shared.css
+   ═══════════════════════════════════════════════════════════ */
+
+/* ── Legacy class aliases (HTML still uses old names) ───────── */
+/* These map old .card / .glass names to shared.css equivalents */
+.card  { background: #0d1929; border: 1px solid rgba(255,255,255,.07); border-radius: 16px; }
+html:not(.dark) .card { background: #fff; border-color: rgba(0,0,0,.08); }
+
+/* ── Bar chart ───────────────────────────────────────────────── */
+/* Vertical bars rendered via JS into #barChart */
+.bar-wrap { display: flex; align-items: flex-end; gap: 4px; height: 80px; }
+.bar {
+  border-radius: 4px 4px 0 0;
+  min-width: 18px;
+  flex: 1;
+  transition: height .6s ease;
+  position: relative;
+  cursor: pointer;
+}
+/* Tooltip on hover */
+.bar:hover::after {
+  content: attr(data-tip);
+  position: absolute;
+  bottom: 105%; left: 50%;
+  transform: translateX(-50%);
+  background: #1e293b;
+  border: 1px solid rgba(255,255,255,.10);
+  color: #fff;
+  font-size: 10px;
+  padding: 4px 8px;
+  border-radius: 6px;
+  white-space: nowrap;
+  pointer-events: none;
+  z-index: 10;
+}
+
+/* ── Donut chart ─────────────────────────────────────────────── */
+.donut-segment {
+  transition: all .5s ease;
+  transform-origin: center;
+  cursor: pointer;
+}
+.donut-segment:hover { opacity: .80; }
+
+/* ── Line chart ──────────────────────────────────────────────── */
+.chart-line { fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.chart-area { opacity: .15; }
+
+/* ── Appliance consumption rows ──────────────────────────────── */
+.cons-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 0;
+  border-bottom: 1px solid rgba(255,255,255,.04);
+}
+.cons-row:last-child { border-bottom: none; }
+.cons-bar-track { flex: 1; height: 5px; border-radius: 3px; background: rgba(255,255,255,.06); overflow: hidden; }
+.cons-bar-fill  { height: 100%; border-radius: 3px; transition: width .6s ease; }
+html:not(.dark) .cons-row        { border-color: rgba(0,0,0,.05); }
+html:not(.dark) .cons-bar-track  { background: rgba(0,0,0,.08); }
+
+/* ── Empty state ─────────────────────────────────────────────── */
+.empty-dash { text-align: center; padding: 40px 20px; }
+
+/* ── Trend labels ────────────────────────────────────────────── */
+.stat-up { color: #4ade80; font-size: 11px; font-weight: 600; }
+.stat-dn { color: #f87171; font-size: 11px; font-weight: 600; }
+
+/* ── Light mode overrides ─────────────────────────────────────── */
+html:not(.dark) .text-gray-400 { color: #64748b; }
+html:not(.dark) .text-gray-500 { color: #94a3b8; }
+html:not(.dark) .text-gray-300 { color: #374151; }
