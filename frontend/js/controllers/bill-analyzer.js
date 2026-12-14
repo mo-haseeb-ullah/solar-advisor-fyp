@@ -105,7 +105,7 @@ SA.Sidebar.mount('#sa-sidebar-root');
   const scanConfBody    = document.getElementById('scannerConfiguredBody');
   const manualMode      = document.getElementById('manualMode');
   const scanner         = document.getElementById('billScannerSection');
-  const scanFileInput   = document.getElementById('billScanFile');
+  const pickers = [...document.querySelectorAll('#billScannerSection [data-picker]')];
   const scanBtn         = document.getElementById('scanBillBtn');
   const scanReview      = document.getElementById('scanReviewBanner');
   const scanNotice      = document.getElementById('scanNoticeBox');
@@ -674,16 +674,50 @@ SA.Sidebar.mount('#sa-sidebar-root');
     billPhotoUrl = null;
   }
 
-  scanFileInput.addEventListener('change', () => {
+  const sampleBox = document.getElementById('selectedSample');
+  const confirmSample = document.getElementById('confirmSample');
+  const clearSample = document.getElementById('clearSample');
+  let selectedFile = null;
+
+  function resetSample() {
+    selectedFile = null;
+    confirmSample.checked = false;
+    scanBtn.disabled = true;
+    sampleBox.hidden = true;
+    document.getElementById('sampleName').textContent = '';
     clearBillPhoto();
     clearScanFeedback();
-    const file = scanFileInput.files[0];
-    if (!file || !['image/jpeg', 'image/png'].includes(file.type)) return;
-    billPhotoUrl = URL.createObjectURL(file);
-    const preview = document.getElementById('billPhotoPreview');
-    preview.src = billPhotoUrl;
-    preview.classList.remove('hidden');
+  }
+
+  clearSample.addEventListener('click', resetSample);
+  confirmSample.addEventListener('change', () => {
+    scanBtn.disabled = !selectedFile || !confirmSample.checked;
   });
+  for (const button of pickers) {
+    const input = document.getElementById(button.dataset.picker);
+    button.addEventListener('click', () => input.click());
+    input.addEventListener('change', () => {
+      const file = input.files[0];
+      if (!file) return;
+      input.value = '';
+      resetSample();
+      if (!['image/jpeg', 'image/png', 'application/pdf'].includes(file.type)) {
+        return showScanNotice('Choose a JPEG, PNG or PDF. Save other photo formats as JPEG first.');
+      }
+      if (!file.size || file.size > 5 * 1024 * 1024) {
+        return showScanNotice('Choose a non-empty file up to 5 MB.');
+      }
+      selectedFile = file;
+      sampleBox.hidden = false;
+      document.getElementById('sampleName').textContent = file.name;
+      if (file.type !== 'application/pdf') {
+        billPhotoUrl = URL.createObjectURL(file);
+        const preview = document.getElementById('billPhotoPreview');
+        preview.src = billPhotoUrl;
+        preview.classList.remove('hidden');
+      }
+    });
+  }
 
   async function refreshScannerStatus() {
     let configured = false;
@@ -700,29 +734,15 @@ SA.Sidebar.mount('#sa-sidebar-root');
 
   async function handleBillScan() {
     clearScanFeedback();
-    const file = scanFileInput?.files?.[0];
-    if (!file) {
-      showScanNotice('Choose the demo PNG first, or choose Enter manually.');
-      return;
-    }
-
-    const allowed = ['image/png'];
-    if (file.type && !allowed.includes(file.type.toLowerCase())) {
-      showScanNotice('Unsupported file type. Choose the demo PNG, or enter values manually below.');
-      return;
-    }
-    if (file.size > 5 * 1024 * 1024) {
-      showScanNotice('File exceeds 5 MB. Compress it or enter values manually below.');
-      return;
-    }
-
-    scanBtn.disabled = true;
-    scanFileInput.disabled = true;
+    const file = selectedFile;
+    if (!file || !confirmSample.checked || scanBtn.disabled) return;
+    const controls = [...pickers, confirmSample, clearSample, scanBtn];
+    controls.forEach(control => { control.disabled = true; });
     const progress = document.getElementById('geminiScanProgress');
     progress.hidden = false;
     scanBtn.textContent = 'Scanning…';
     try {
-      const res = await SA.API.scanBill(file);
+      const res = await SA.API.scanBill(file, confirmSample.checked);
 
       const parsedYm = parseScannedMonthToYm(res.billing_month);
       const readings = new Map();
@@ -764,10 +784,10 @@ SA.Sidebar.mount('#sa-sidebar-root');
     } catch (err) {
       showScanNotice(err instanceof TypeError ? 'Could not reach the scanner. Check your connection and try again.' : err?.message || 'The scan failed. Try again or choose Enter manually.');
     } finally {
-      scanBtn.disabled = false;
+      controls.forEach(control => { control.disabled = false; });
       scanBtn.textContent = 'Scan';
       progress.hidden = true;
-      scanFileInput.disabled = false;
+
     }
   }
 

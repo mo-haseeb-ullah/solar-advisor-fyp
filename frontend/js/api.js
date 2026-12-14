@@ -360,9 +360,10 @@ SA.API = (function () {
     return request('GET', '/ai/bill-scanner/status');
   }
 
-  async function scanBill(file) {
+  async function scanBill(file, demoConfirmed) {
     const formData = new FormData();
-    formData.append('file', file);
+    formData.append('file', file, 'sample.' + file.type.split('/')[1]);
+    formData.append('demo_confirmed', String(demoConfirmed === true));
     const res = await fetch(`${BASE}/ai/scan-bill`, {
       method: 'POST',
       body: formData,

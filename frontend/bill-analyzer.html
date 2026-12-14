@@ -29,7 +29,7 @@
 
   <!-- Shared design system + Bill Analyzer page stylesheet -->
   <link rel="stylesheet" href="css/shared.css"/>
-  <link rel="stylesheet" href="css/pages/bill-analyzer.css?v=gemini-only-1"/>
+  <link rel="stylesheet" href="css/pages/bill-analyzer.css?v=sample-4"/>
 </head>
 <body>
 
@@ -86,20 +86,26 @@
       <!-- Optional Bill Scanner (shown compactly; upload enabled when configured) -->
       <div class="ba-scanner" id="billScannerSection" aria-labelledby="ba-scanner-heading">
         <div class="ba-scanner__head">
-          <h2 id="ba-scanner-heading" class="ba-scanner__title">Scan the demo bill</h2>
+          <h2 id="ba-scanner-heading" class="ba-scanner__title">Scan a demo bill</h2>
           <span id="scannerStatusBadge" class="sa-badge sa-badge-blue">Checking…</span>
         </div>
 
         <div id="scannerConfiguredBody" class="hidden">
-          <input id="billScanFile" type="file" accept="image/png,.png"
-                 class="ba-file-input" aria-label="Choose the demo PNG"/>
-          <img id="billPhotoPreview" class="ba-bill-photo hidden" alt="Your selected electricity bill"/>
-          <p class="ba-scanner__privacy">
-            Adults 18+ only. Choose the original demo PNG (up to 5 MB). Scan sends it to Google Gemini. Do not upload personal bills. Check the results before continuing.
-          </p>
-          <button id="scanBillBtn" type="button" class="sa-btn-primary sa-btn-sm w-full mt-2.5">
-            Scan
-          </button>
+          <div class="ba-pickers">
+            <button type="button" data-picker="billCamera"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h4l2-3h6l2 3h4v14H3Z"/><circle cx="12" cy="13" r="4"/></svg>Take a photo</button>
+            <button type="button" data-picker="billGallery"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8" cy="8" r="1.5"/><path d="m3 18 5-5 3 3 5-6 5 6"/></svg>Gallery</button>
+            <button type="button" data-picker="billScanFile"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 6h8l2 3h10v11H2Z"/></svg>Files / PDF</button>
+          </div>
+          <input id="billCamera" type="file" accept="image/*" capture="environment" hidden/>
+          <input id="billGallery" type="file" accept="image/*" hidden/>
+          <input id="billScanFile" type="file" accept="image/jpeg,image/png,application/pdf,.jpg,.jpeg,.png,.pdf" hidden/>
+          <p class="ba-scanner__privacy">JPEG, PNG or PDF · Up to 5 MB. For personal bills, enter units manually.</p>
+          <div id="selectedSample" hidden>
+            <div class="ba-selection"><span id="sampleName" role="status"></span><button type="button" id="clearSample" class="sa-link">Remove</button></div>
+            <img id="billPhotoPreview" class="ba-bill-photo hidden" alt="Selected demo bill"/>
+            <label class="ba-consent"><input id="confirmSample" type="checkbox"/>I’m 18 or older and this sample contains no personal information. Scan sends it to Google Gemini.</label>
+            <button id="scanBillBtn" type="button" class="sa-btn-primary sa-btn-sm w-full mt-2.5" disabled>Scan</button>
+          </div>
           <progress id="geminiScanProgress" class="ba-scan-progress" aria-label="Scanning bill" hidden></progress>
         </div>
         <div id="scanReviewBanner" class="hidden" aria-live="polite"></div>
@@ -394,7 +400,7 @@
 <script src="js/model.js"></script>
 <script src="js/app.js"></script>
 <script src="js/components/sidebar.js"></script>
-<script src="js/api.js"></script>
-<script src="js/controllers/bill-analyzer.js?v=bill-scan-demo-3"></script>
+<script src="js/api.js?v=sample-4"></script>
+<script src="js/controllers/bill-analyzer.js?v=sample-4"></script>
 </body>
 </html>
