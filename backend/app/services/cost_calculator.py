@@ -103,11 +103,11 @@ MOUNTING_CATALOG: dict[str, dict] = {
         "price_per_kwp": 10_000.0,
     },
     "anodized": {
-        "label": "Standard raised frame with fitting",
+        "label": "Standard panel supports with fitting",
         "price_per_kwp": 14_000.0,
     },
     "premium": {
-        "label": "Premium Hot-Dip Galvanized / Adjustable Tilt",
+        "label": "Heavy-duty steel supports with fitting (raised canopy allowance)",
         "price_per_kwp": 20_000.0,
     },
 }

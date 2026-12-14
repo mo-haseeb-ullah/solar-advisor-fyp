@@ -51,6 +51,7 @@ SA.CONSTANTS = Object.freeze({
     { name:'Sukkur',     psh:6.0, province:'Sindh'       },
     { name:'Gwadar',     psh:5.9, province:'Balochistan' },
     { name:'Hyderabad',  psh:5.6, province:'Sindh'       },
+    { name:'Bahawalpur',psh:5.8, province:'Punjab'      },
     { name:'Sialkot',    psh:4.5, province:'Punjab'      },
   ],
 

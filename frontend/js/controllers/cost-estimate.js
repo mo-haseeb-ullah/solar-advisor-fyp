@@ -107,7 +107,8 @@ function tariffMessage() {
   if (plan.bill_amount_estimate) return 'Use recorded bill units to calculate savings and payback.';
   if (!provider()) return 'Use your electricity bill to see savings for an eligible LESCO connection.';
   if (provider() !== 'LESCO') return 'Your installation price is ready. We currently calculate bill savings for eligible LESCO homes.';
-  if (!['2026-09', '2026-10', '2026-11'].includes(el('period').value)) return 'Savings currently cover September to November 2026. Check the month used for electricity rates.';
+  // The server resolves active tariff versions, including administrator revisions.
+  if (!el('period').value) return 'Choose the month for electricity rates.';
   if (!(Number(el('load').value) > 0)) return 'Enter the approved load (SAN LOAD) printed on your bill to estimate savings.';
   if (Number(el('load').value) >= 5) return 'Time-of-use savings are outside our verified coverage. Your installation price is available.';
   if (el('protection').value === 'lifeline') return 'Lifeline savings are outside our verified coverage. Your installation price is available.';
@@ -665,7 +666,14 @@ function init() {
     if (marketBank.usable_ac_kwh > 0) details.push(Number(marketBank.usable_ac_kwh).toFixed(2) + ' kWh usable at home');
     details.push(marketBank.quote?.user_install_cost_pkr ? 'Quoted installation included' : 'Installation extra');
     el('marketBankLabel').textContent = details.join(' · ');
-    el('attachMarketBank').checked = new URLSearchParams(location.search).get('from') === 'battery';
+    const bankKey = 'market_bank:' + SA.ApplianceStore.getOwnerScope();
+    const toggle = el('attachMarketBank');
+    toggle.checked = marketBank.includeInCost !== false;
+    toggle.addEventListener('change', () => {
+      if (bankKey !== 'market_bank:' + SA.ApplianceStore.getOwnerScope()) return;
+      marketBank.includeInCost = toggle.checked;
+      sessionStorage.setItem(bankKey, JSON.stringify(marketBank));
+    });
   }
   applyRoofMounting();
   connectFinanceCatalogue();

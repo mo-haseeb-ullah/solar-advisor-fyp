@@ -153,12 +153,6 @@ html:not(.dark) .hero-glow{background:radial-gradient(ellipse 70% 70% at 50% 50%
           <div id="passErr" class="text-xs text-red-400 mt-1 hidden">Password must be at least 8 characters.</div>
         </div>
 
-        <!-- Remember me -->
-        <div class="flex items-center gap-2.5">
-          <input id="remember" type="checkbox" class="w-4 h-4 rounded border-white/20 bg-white/5 text-solar-500 focus:ring-solar-500/30 cursor-pointer"/>
-          <label for="remember" class="text-sm text-gray-400 cursor-pointer select-none">Remember me for 30 days</label>
-        </div>
-
         <!-- Submit -->
         <button type="submit" id="submitBtn" class="btn-primary w-full py-3.5 rounded-xl text-sm font-semibold text-white cursor-pointer flex items-center justify-center gap-2">
           <span id="btnText">Sign In</span>
@@ -229,7 +223,7 @@ if (SA.API.isLoggedIn()) window.location.href = 'dashboard.html';
       oauth_not_configured:  'This sign-in provider is not configured on this server.',
       oauth_exchange_failed: 'Could not complete OAuth sign-in. Please try again.',
       account_disabled:      'This account is currently disabled.',
-      account_link_required: `An account with this email already exists. For security, sign in with your existing password first to confirm ownership before linking ${providerLabel}.`,
+      account_link_required: `An account with this email already exists. Sign in with the method you originally used. This page does not link ${providerLabel} to an existing account.`,
     };
     const msg = messages[error] || 'Sign-in failed. Please try again.';
     let errBox = document.getElementById('oauthErrBox');

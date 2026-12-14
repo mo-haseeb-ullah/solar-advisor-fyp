@@ -4,6 +4,7 @@
 # GET  /ai/bill-scanner/status — non-secret configuration state
 # POST /ai/scan-bill           — ephemeral bill extraction
 # ═══════════════════════════════════════════════════════════
+import math
 import time
 from starlette.concurrency import run_in_threadpool
 from fastapi import APIRouter, File, Form, HTTPException, UploadFile, status
@@ -59,7 +60,7 @@ async def scan_bill(file: UploadFile = File(...), demo_confirmed: bool = Form(Fa
         validate_upload(data, file.content_type)
         now = time.monotonic()
         if now < _next_scan:
-            remaining = int(_next_scan - now) + 1
+            remaining = math.ceil(_next_scan - now)
             raise HTTPException(429, f"Please wait {remaining} s before scanning again.",
                                 headers={"Retry-After": str(remaining)})
         _next_scan = now + 15

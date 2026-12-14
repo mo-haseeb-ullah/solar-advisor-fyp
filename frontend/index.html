@@ -33,6 +33,10 @@ body{font-family:'Inter',sans-serif;transition:background 0.3s,color 0.3s}
 .glass-light{background:rgba(255,255,255,0.85);backdrop-filter:blur(16px);border:1px solid rgba(0,0,0,0.08)}
 .gradient-text{background:linear-gradient(135deg,#f59e0b,#f97316,#fbbf24);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
 .gradient-text-blue{background:linear-gradient(135deg,#60a5fa,#3b82f6,#1e40af);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.hero-array{height:480px;max-width:550px;width:100%;margin:auto}
+.hero-array .glass{min-width:0}
+html:not(.dark) .hero-array .glass p:first-child{color:#45566b}
+@media(max-width:359px){.hero-array .glass{padding:6px}.hero-array .text-xl{font-size:16px}}
 .hero-glow{background:radial-gradient(ellipse 80% 60% at 50% 40%,rgba(245,158,11,0.15) 0%,rgba(249,115,22,0.08) 40%,transparent 70%)}
 .card-hover{transition:transform 0.3s ease,box-shadow 0.3s ease}
 .card-hover:hover{transform:translateY(-6px);box-shadow:0 24px 48px rgba(0,0,0,0.3)}
@@ -80,10 +84,10 @@ body{font-family:'Inter',sans-serif;transition:background 0.3s,color 0.3s}
   <!-- Grid BG -->
   <div class="absolute inset-0 opacity-5" style="background-image:linear-gradient(rgba(255,255,255,0.1) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,0.1) 1px,transparent 1px);background-size:60px 60px"></div>
 
-  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 w-full">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 w-full">
     <div class="grid lg:grid-cols-2 gap-16 items-center">
       <!-- Left: Copy -->
-      <div class="space-y-8 reveal">
+      <div class="space-y-6 reveal">
         <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full glass border border-solar-500/30 text-sm text-solar-400">
           <span class="w-2 h-2 rounded-full bg-solar-400 animate-pulse"></span>
           Intelligent Solar Planning for Pakistan
@@ -107,16 +111,16 @@ body{font-family:'Inter',sans-serif;transition:background 0.3s,color 0.3s}
         </div>
         <!-- Quick stats -->
         <div class="flex flex-wrap gap-6 pt-4">
-          <div class="text-center"><p class="text-2xl font-display font-bold gradient-text">30+</p><p class="text-xs text-gray-400">Cities Covered</p></div>
+          <div class="text-center"><p class="text-2xl font-display font-bold gradient-text">13</p><p class="text-xs text-gray-400">Cities Covered</p></div>
           <div class="w-px bg-white/10"></div>
-          <div class="text-center"><p class="text-2xl font-display font-bold gradient-text">Rs.2.4L</p><p class="text-xs text-gray-400">Avg Annual Savings</p></div>
+          <div class="text-center"><p class="text-2xl font-display font-bold gradient-text">Rs.2.22L</p><p class="text-xs text-gray-400">Example Annual Savings</p></div>
           <div class="w-px bg-white/10"></div>
-          <div class="text-center"><p class="text-2xl font-display font-bold gradient-text">4.5yr</p><p class="text-xs text-gray-400">Avg Payback Period</p></div>
+          <div class="text-center"><p class="text-2xl font-display font-bold gradient-text">4.5yr</p><p class="text-xs text-gray-400">Example Payback</p></div>
         </div>
       </div>
 
       <!-- Right: Solar Visual -->
-      <div class="relative flex items-center justify-center h-96 lg:h-auto reveal">
+      <div class="relative flex items-center justify-center reveal hero-array">
         <!-- Sun -->
         <div class="absolute top-8 right-8 lg:top-0 lg:right-16">
           <div class="w-24 h-24 rounded-full bg-gradient-to-br from-solar-300 to-solar-500 shadow-2xl shadow-solar-500/60 animate-pulse-glow relative">
@@ -147,7 +151,7 @@ body{font-family:'Inter',sans-serif;transition:background 0.3s,color 0.3s}
         </div>
 
         <!-- Floating data cards -->
-        <div class="orbit-2 absolute top-10 left-0 glass rounded-2xl p-3 min-w-max">
+        <div class="orbit-2 absolute top-0 left-0 glass rounded-2xl p-3 min-w-max">
           <p class="text-xs text-gray-400">Daily Generation</p>
           <p class="text-xl font-display font-bold text-solar-400">24.5 kWh</p>
           <div class="flex gap-1 mt-1">
@@ -155,13 +159,13 @@ body{font-family:'Inter',sans-serif;transition:background 0.3s,color 0.3s}
           </div>
         </div>
 
-        <div class="orbit-3 absolute bottom-10 right-0 glass rounded-2xl p-3 min-w-max">
+        <div class="orbit-3 absolute bottom-0 right-0 glass rounded-2xl p-3 min-w-max">
           <p class="text-xs text-gray-400">Monthly Savings</p>
           <p class="text-xl font-display font-bold text-green-400">Rs. 18,500</p>
           <p class="text-xs text-green-400 mt-1">↑ 42% vs grid</p>
         </div>
 
-        <div class="orbit absolute bottom-4 left-8 glass rounded-2xl p-3 min-w-max">
+        <div class="orbit absolute bottom-0 left-0 glass rounded-2xl p-3 min-w-max">
           <p class="text-xs text-gray-400">System Size</p>
           <p class="text-xl font-display font-bold gradient-text">5 kW</p>
           <p class="text-xs text-gray-500 mt-1">Karachi · 5.8 PSH</p>
@@ -229,7 +233,7 @@ body{font-family:'Inter',sans-serif;transition:background 0.3s,color 0.3s}
           <svg class="w-6 h-6 text-solar-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
         </div>
         <h3 class="font-semibold text-white mb-2">City Solar Data</h3>
-        <p class="text-sm text-gray-400 leading-relaxed">Live solar irradiance & Peak Sun Hours for 30+ Pakistani cities including Karachi, Lahore, Islamabad.</p>
+        <p class="text-sm text-gray-400 leading-relaxed">Live solar irradiance & Peak Sun Hours for 13 Pakistani cities including Karachi, Lahore, Islamabad.</p>
       </div>
 
       <!-- Feature 4 -->
@@ -328,7 +332,7 @@ body{font-family:'Inter',sans-serif;transition:background 0.3s,color 0.3s}
             <svg class="w-8 h-8 text-flame-400 mt-2" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/></svg>
           </div>
           <h3 class="text-xl font-display font-bold text-white mb-3">Select Your City</h3>
-          <p class="text-gray-400 text-sm leading-relaxed">Choose from 30+ cities. We automatically fetch Peak Sun Hours and solar irradiance for your location.</p>
+          <p class="text-gray-400 text-sm leading-relaxed">Choose from 13 cities. We automatically fetch Peak Sun Hours and solar irradiance for your location.</p>
         </div>
 
         <div class="text-center reveal">
@@ -352,7 +356,7 @@ body{font-family:'Inter',sans-serif;transition:background 0.3s,color 0.3s}
       <div class="reveal">
         <span class="text-solar-400 text-sm font-semibold uppercase tracking-widest">Coverage</span>
         <h2 class="mt-3 text-4xl font-display font-bold text-white">Solar Data for Every Major City</h2>
-        <p class="mt-4 text-gray-400 leading-relaxed">We've mapped Peak Sun Hours (PSH) and solar irradiance for 30+ cities across Pakistan — from sunny Karachi to highland Quetta.</p>
+        <p class="mt-4 text-gray-400 leading-relaxed">We've mapped Peak Sun Hours (PSH) and solar irradiance for 13 cities across Pakistan — from sunny Karachi to highland Quetta.</p>
         <div id="cityInfo" class="mt-6 glass rounded-2xl p-5 border border-solar-500/20">
           <div class="flex items-center justify-between mb-3">
             <h4 class="font-semibold text-white" id="cityName">Karachi</h4>
@@ -380,8 +384,6 @@ body{font-family:'Inter',sans-serif;transition:background 0.3s,color 0.3s}
           <button onclick="setCity('Bahawalpur','5.8','5.3','4-12kW','Punjab')" class="city-tag px-3 py-1.5 rounded-full glass text-sm text-gray-300 border border-white/10">Bahawalpur</button>
           <button onclick="setCity('Gwadar','5.9','5.5','5-15kW','Balochistan')" class="city-tag px-3 py-1.5 rounded-full glass text-sm text-gray-300 border border-white/10">Gwadar</button>
           <button onclick="setCity('Sialkot','4.5','4.1','3-8kW','Punjab')" class="city-tag px-3 py-1.5 rounded-full glass text-sm text-gray-300 border border-white/10">Sialkot</button>
-          <button onclick="setCity('Muzaffarabad','4.2','3.9','2-6kW','AJK')" class="city-tag px-3 py-1.5 rounded-full glass text-sm text-gray-300 border border-white/10">Muzaffarabad</button>
-          <button onclick="setCity('Abbottabad','4.3','4.0','3-7kW','KPK')" class="city-tag px-3 py-1.5 rounded-full glass text-sm text-gray-300 border border-white/10">Abbottabad</button>
           <button class="city-tag px-3 py-1.5 rounded-full glass text-sm text-gray-500 border border-white/10 cursor-default">+15 more...</button>
         </div>
       </div>
@@ -639,7 +641,7 @@ body{font-family:'Inter',sans-serif;transition:background 0.3s,color 0.3s}
           <li class="hover:text-solar-400 transition-colors cursor-pointer">Karachi · Lahore · Islamabad</li>
           <li class="hover:text-solar-400 transition-colors cursor-pointer">Quetta · Multan · Peshawar</li>
           <li class="hover:text-solar-400 transition-colors cursor-pointer">Faisalabad · Hyderabad</li>
-          <li class="hover:text-solar-400 transition-colors cursor-pointer">30+ cities across Pakistan</li>
+          <li class="hover:text-solar-400 transition-colors cursor-pointer">13 cities across Pakistan</li>
         </ul>
       </div>
     </div>
