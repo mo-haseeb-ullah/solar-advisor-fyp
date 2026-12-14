@@ -702,13 +702,13 @@ SA.Sidebar.mount('#sa-sidebar-root');
     clearScanFeedback();
     const file = scanFileInput?.files?.[0];
     if (!file) {
-      showScanNotice('Choose a JPEG, PNG, or PDF bill first, or choose Enter manually.');
+      showScanNotice('Choose the demo PNG first, or choose Enter manually.');
       return;
     }
 
-    const allowed = ['image/jpeg', 'image/png', 'application/pdf'];
+    const allowed = ['image/png'];
     if (file.type && !allowed.includes(file.type.toLowerCase())) {
-      showScanNotice('Unsupported file type. Upload a JPEG, PNG, or PDF bill, or enter values manually below.');
+      showScanNotice('Unsupported file type. Choose the demo PNG, or enter values manually below.');
       return;
     }
     if (file.size > 5 * 1024 * 1024) {

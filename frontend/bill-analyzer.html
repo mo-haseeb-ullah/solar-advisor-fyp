@@ -86,16 +86,16 @@
       <!-- Optional Bill Scanner (shown compactly; upload enabled when configured) -->
       <div class="ba-scanner" id="billScannerSection" aria-labelledby="ba-scanner-heading">
         <div class="ba-scanner__head">
-          <h2 id="ba-scanner-heading" class="ba-scanner__title">Scan your bill</h2>
+          <h2 id="ba-scanner-heading" class="ba-scanner__title">Scan the demo bill</h2>
           <span id="scannerStatusBadge" class="sa-badge sa-badge-blue">Checking…</span>
         </div>
 
         <div id="scannerConfiguredBody" class="hidden">
-          <input id="billScanFile" type="file" accept="image/jpeg,image/png,application/pdf,.jpg,.jpeg,.png,.pdf"
-                 class="ba-file-input" aria-label="Choose a bill photo or PDF"/>
+          <input id="billScanFile" type="file" accept="image/png,.png"
+                 class="ba-file-input" aria-label="Choose the demo PNG"/>
           <img id="billPhotoPreview" class="ba-bill-photo hidden" alt="Your selected electricity bill"/>
           <p class="ba-scanner__privacy">
-            Choose a photo or PDF up to 5 MB. Selecting Scan uploads the file for processing. Review the values against your bill.
+            Adults 18+ only. Choose the original demo PNG (up to 5 MB). Scan sends it to Google Gemini. Do not upload personal bills. Check the results before continuing.
           </p>
           <button id="scanBillBtn" type="button" class="sa-btn-primary sa-btn-sm w-full mt-2.5">
             Scan
@@ -395,6 +395,6 @@
 <script src="js/app.js"></script>
 <script src="js/components/sidebar.js"></script>
 <script src="js/api.js"></script>
-<script src="js/controllers/bill-analyzer.js?v=bill-scan-2"></script>
+<script src="js/controllers/bill-analyzer.js?v=bill-scan-demo-3"></script>
 </body>
 </html>
