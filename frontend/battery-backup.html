@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Battery Backup — Solar Advisor</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+  <link rel="stylesheet" href="css/shared.css">
+  <link rel="stylesheet" href="css/pages/battery-backup.css">
+  <script src="js/model.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/components/sidebar.js"></script>
+  <script src="js/api.js"></script>
+</head>
+<body>
+  <div id="sa-sidebar-root"></div>
+  <main class="sa-main">
+    <header class="sa-topbar">
+      <div class="sa-topbar__left">
+        <button class="sa-mob-menu-btn" type="button" aria-label="Open navigation" onclick="SA.Sidebar.open()">☰</button>
+        <h1 class="sa-page-title">Battery Backup Planner</h1>
+      </div>
+      <a href="solar-calculator.html" class="sa-btn-ghost sa-btn-sm">Solar Calculator</a>
+    </header>
+    <div class="bp-layout">
+      <section id="onGridNotice" class="bp-card" aria-labelledby="onGridTitle">
+        <h2 id="onGridTitle">Your on-grid plan needs no battery</h2>
+        <p>A standard on-grid system shuts down during an outage. Choose hybrid for backup while connected to the grid, or off-grid for a home without a grid connection.</p>
+        <div class="bp-actions">
+          <button type="button" data-battery-goal="hybrid">Switch to hybrid</button>
+          <button type="button" data-battery-goal="off-grid">Switch to off-grid</button>
+        </div>
+      </section>
+      <section class="bp-card" aria-labelledby="loadTitle">
+        <h2 id="loadTitle">What needs power during an outage?</h2>
+        <p id="sourceNote" class="bp-muted">Loading your appliances…</p>
+        <div id="applianceList"></div>
+        <div class="bp-actions">
+          <a href="appliances.html?from=battery" id="editAppliances">Manage appliances</a>
+          <button type="button" id="exampleBtn" hidden>Try an example</button>
+          <button type="button" id="restoreBtn" hidden>Use my appliances</button>
+        </div>
+        <div class="bp-duration">
+          <label for="backupHours">How long should backup last?</label>
+          <div class="bp-inline"><input type="number" id="backupHours" min="0.5" max="72" step="0.5" value="6" required><span>hours</span></div>
+        </div>
+        <details id="loadSettings" hidden>
+          <summary>Change hours for individual appliances</summary>
+          <p class="bp-muted">Each appliance runs for the full outage unless you enter fewer hours here.</p>
+          <div id="loadFields"></div>
+        </details>
+        <details id="inverterSettings">
+          <summary>Already have an inverter?</summary>
+          <div class="bp-fields">
+            <label>Battery voltage printed on your inverter<select id="busVoltage"><option value="">I’m not sure</option><option value="12">12 V</option><option value="24">24 V</option><option value="48">48 V</option></select></label>
+          </div>
+        </details>
+      </section>
+      <section class="bp-card bp-result" aria-labelledby="resultTitle">
+        <h2 id="resultTitle">Your backup estimate</h2>
+        <div id="marketBatteries" class="market-picker"></div>
+        <template id="batteryPickerTemplate">
+          <details class="bp-picker">
+            <summary>Choose a battery</summary>
+            <label>Search batteries<input type="search" placeholder="Brand or model"></label>
+            <div class="bp-fields">
+              <label>Battery type<select class="bp-type"><option value="">All types</option></select></label>
+              <label>My inverter voltage<select class="bp-voltage"><option value="">Unsure / all</option><option value="12">12 V</option><option value="24">24 V</option><option value="48">48 V</option></select></label>
+            </div>
+            <button type="button" class="bp-generic">Use a generic estimate</button>
+            <div class="bp-scroll">
+              <table><thead><tr><th>Battery model</th><th class="bp-detail-col">Type</th><th class="bp-detail-col">Battery V</th><th>Usable kWh</th><th>Rs / unit</th></tr></thead><tbody></tbody></table>
+              <p role="status" hidden>No matching batteries.</p>
+            </div>
+          </details>
+        </template>
+        <div id="marketModel" hidden>
+          <p id="modelRating"></p>
+          <p id="modelCapacity" class="bp-muted"></p>
+          <p id="modelUnitPrice"></p>
+        </div>
+        <p id="planStatus" role="status">Choose the appliances you want to keep running.</p>
+        <button type="button" id="chooseInverterVoltage" hidden>Choose inverter voltage</button>
+        <button type="button" id="retry" hidden>Try again</button>
+        <div id="result" hidden>
+          <h3 id="batteryName"></h3>
+          <p id="ratedCapacity" class="bp-muted"></p>
+          <dl class="bp-metrics">
+            <div><dt>Estimated backup time</dt><dd id="runtime"></dd><dd id="runtimeMargin"></dd></div>
+            <div><dt id="priceTitle">Estimated installed cost</dt><dd id="bankPrice"></dd></div>
+          </dl>
+          <p id="energyBasis"></p>
+          <p id="priceBasis" class="bp-muted"></p>
+          <div id="compatibility"></div>
+          <div id="startingBanks" class="bp-starting"></div>
+          <details id="genericOptions">
+            <summary>Compare generic setups</summary>
+            <div id="alternatives" role="radiogroup" aria-label="Battery options"></div>
+          </details>
+          <details>
+            <summary id="specsTitle">View specifications</summary>
+            <dl id="specs" class="bp-specs"></dl>
+            <p class="bp-muted" id="powerCheck"></p>
+          </details>
+        </div>
+        <details id="quoteBox" hidden>
+          <summary>Use a dealer’s quote</summary>
+          <p id="quoteFor" class="bp-muted"></p>
+          <div class="bp-fields">
+            <label>Price per battery (Rs.)<input type="number" id="userUnitPrice" required min="0.01" step="any"></label>
+            <label>Installation and wiring (Rs.)<input type="number" id="userInstallCost" min="0" step="any" placeholder="Optional"></label>
+          </div>
+          <div class="bp-actions"><button type="button" id="applyQuote">Apply quote</button><button type="button" id="clearQuote">Use estimated price</button></div>
+        </details>
+        <button type="button" id="useMarketBank" hidden>Use this battery in Cost Estimate</button>
+        <button type="button" class="sa-btn-ghost sa-btn-sm" id="printPlan" hidden>Print / save PDF</button>
+      </section>
+    </div>
+  </main>
+  <script src="js/components/market-picker.js"></script>
+  <script src="js/controllers/battery-backup.js"></script>
+</body>
+</html>

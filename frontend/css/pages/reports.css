@@ -1,0 +1,334 @@
+/* ═══════════════════════════════════════════════════════════
+   SOLAR ADVISOR — SAVED REPORTS & PDF EXPORT STYLES (UC-09)
+   Dark + Light mode accessible styles, comparison table,
+   confirmation modal, and print-friendly layout.
+   ═══════════════════════════════════════════════════════════ */
+
+/* ── Card & Badges ───────────────────────────────────────── */
+.card {
+  background: #0d1929;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 16px;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.badge-solar { background: rgba(245, 158, 11, 0.14); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.28); }
+.badge-blue  { background: rgba(59, 130, 246, 0.14); color: #60a5fa; border: 1px solid rgba(59, 130, 246, 0.28); }
+.badge-green { background: rgba(34, 197, 94, 0.14);  color: #4ade80; border: 1px solid rgba(34, 197, 94, 0.28); }
+.badge-muted { background: rgba(148, 163, 184, 0.14); color: #cbd5e1; border: 1px solid rgba(148, 163, 184, 0.24); }
+
+/* ── Page States (Loading / Unauth / Empty / Error) ──────── */
+.state-card {
+  max-width: 620px;
+  margin: 40px auto;
+  padding: 36px 28px;
+  text-align: center;
+}
+.state-icon {
+  width: 56px;
+  height: 56px;
+  border-radius: 16px;
+  margin: 0 auto 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.sa-spinner {
+  width: 34px;
+  height: 34px;
+  border: 3px solid rgba(245, 158, 11, 0.22);
+  border-top-color: #f59e0b;
+  border-radius: 50%;
+  animation: sa-spin 0.8s linear infinite;
+  margin: 0 auto 14px;
+}
+@keyframes sa-spin { to { transform: rotate(360deg); } }
+
+/* ── Saved Report List Item ──────────────────────────────── */
+.report-item {
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.02);
+  border-radius: 14px;
+  padding: 14px;
+  transition: border-color 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
+}
+.report-item:hover {
+  border-color: rgba(245, 158, 11, 0.35);
+  background: rgba(245, 158, 11, 0.04);
+}
+.report-item.active {
+  border-color: rgba(245, 158, 11, 0.72);
+  background: rgba(245, 158, 11, 0.08);
+  box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.22);
+}
+
+.report-item__select-btn {
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  color: inherit;
+  font-family: inherit;
+}
+.report-item__select-btn:focus-visible,
+.compare-checkbox:focus-visible,
+.sa-btn-danger:focus-visible {
+  outline: 2px solid #f59e0b;
+  outline-offset: 2px;
+}
+
+.compare-checkbox {
+  width: 16px;
+  height: 16px;
+  accent-color: #f59e0b;
+  cursor: pointer;
+}
+
+/* ── KPI Tiles ───────────────────────────────────────────── */
+.kpi-tile {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 12px;
+  padding: 12px 14px;
+}
+.kpi-tile__label {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #94a3b8;
+}
+.kpi-tile__value {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 18px;
+  font-weight: 700;
+  color: #f8fafc;
+  margin-top: 3px;
+}
+.kpi-tile__sub {
+  font-size: 11px;
+  color: #64748b;
+  margin-top: 2px;
+}
+
+/* ── Danger Button ───────────────────────────────────────── */
+.sa-btn-danger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 7px 13px;
+  border-radius: 10px;
+  font-size: 12.5px;
+  font-weight: 600;
+  background: rgba(239, 68, 68, 0.14);
+  color: #fca5a5;
+  border: 1px solid rgba(239, 68, 68, 0.35);
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+.sa-btn-danger:hover {
+  background: rgba(239, 68, 68, 0.24);
+  border-color: rgba(239, 68, 68, 0.55);
+}
+.sa-btn-danger--solid {
+  background: #dc2626;
+  color: #ffffff;
+  border-color: #dc2626;
+}
+.sa-btn-danger--solid:hover {
+  background: #b91c1c;
+}
+
+/* ── Tables ──────────────────────────────────────────────── */
+.report-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12.5px;
+}
+.report-table thead th {
+  text-align: left;
+  padding: 8px 10px;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #94a3b8;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.10);
+  background: rgba(255, 255, 255, 0.02);
+}
+.report-table tbody th {
+  text-align: left;
+  padding: 8px 10px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #cbd5e1;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+.report-table td {
+  padding: 8px 10px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  color: #e2e8f0;
+}
+.report-table tbody tr:last-child td {
+  border-bottom: none;
+}
+.report-table tfoot td {
+  padding: 9px 10px;
+  border-top: 1px solid rgba(245, 158, 11, 0.35);
+  font-weight: 700;
+  color: #ffffff;
+  background: rgba(245, 158, 11, 0.06);
+}
+
+/* ── Delete Confirmation Modal ───────────────────────────── */
+.sa-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  background: rgba(6, 13, 26, 0.78);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+.sa-modal-backdrop.hidden {
+  display: none;
+}
+.sa-modal {
+  width: 100%;
+  max-width: 440px;
+  background: #0d1929;
+  border: 1px solid rgba(239, 68, 68, 0.35);
+  border-radius: 16px;
+  padding: 24px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+}
+
+/* ── Light Mode Overrides ────────────────────────────────── */
+html:not(.dark) .card {
+  background: #ffffff;
+  border-color: rgba(15, 23, 42, 0.10);
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+}
+html:not(.dark) .report-item {
+  background: #f8fafc;
+  border-color: rgba(15, 23, 42, 0.10);
+}
+html:not(.dark) .report-item:hover {
+  background: #fffbeb;
+  border-color: rgba(217, 119, 6, 0.40);
+}
+html:not(.dark) .report-item.active {
+  background: #fffbeb;
+  border-color: #d97706;
+}
+html:not(.dark) .kpi-tile {
+  background: #f8fafc;
+  border-color: rgba(15, 23, 42, 0.09);
+}
+html:not(.dark) .kpi-tile__label { color: #475569; }
+html:not(.dark) .kpi-tile__value { color: #0f172a; }
+html:not(.dark) .kpi-tile__sub   { color: #64748b; }
+
+html:not(.dark) .text-white    { color: #0f172a !important; }
+html:not(.dark) .text-gray-200 { color: #1e293b !important; }
+html:not(.dark) .text-gray-300 { color: #334155 !important; }
+html:not(.dark) .text-gray-400 { color: #475569 !important; }
+html:not(.dark) .text-gray-500 { color: #64748b !important; }
+
+html:not(.dark) .badge-solar { background: #fef3c7; color: #92400e; border-color: #fcd34d; }
+html:not(.dark) .badge-blue  { background: #dbeafe; color: #1d4ed8; border-color: #93c5fd; }
+html:not(.dark) .badge-green { background: #dcfce7; color: #166534; border-color: #86efac; }
+html:not(.dark) .badge-muted { background: #e2e8f0; color: #334155; border-color: #cbd5e1; }
+
+html:not(.dark) .report-table thead th {
+  color: #334155;
+  background: #f1f5f9;
+  border-bottom-color: #cbd5e1;
+}
+html:not(.dark) .report-table tbody th {
+  color: #1e293b;
+  border-bottom-color: #e2e8f0;
+}
+html:not(.dark) .report-table td {
+  color: #1e293b;
+  border-bottom-color: #e2e8f0;
+}
+html:not(.dark) .report-table tfoot td {
+  color: #0f172a;
+  background: #fef3c7;
+}
+html:not(.dark) .sa-btn-danger {
+  background: #fef2f2;
+  color: #b91c1c;
+  border-color: #fca5a5;
+}
+html:not(.dark) .sa-btn-danger--solid {
+  background: #dc2626;
+  color: #ffffff;
+}
+html:not(.dark) .sa-modal {
+  background: #ffffff;
+  border-color: #fca5a5;
+}
+
+/* ── Print View (Secondary Browser Save-as-PDF Support) ──── */
+/* Keep wide report tables inside their own scrolling containers. */
+#reportsListColumn, #reportDetailPanel {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+@media screen and (max-width: 640px) {
+  #reportsMain .sa-topbar, #reportsMain .sa-topbar__right {
+    flex-wrap: wrap;
+    max-width: 100%;
+  }
+  #reportsMain .card { padding: 12px; }
+  #reportsWorkspace .badge { white-space: normal; }
+}
+
+@media print {
+  #sa-sidebar,
+  #sa-mob-overlay,
+  .sa-topbar__right,
+  .sa-mob-menu-btn,
+  #reportsListColumn,
+  #compareSection,
+  #compareBar,
+  .no-print {
+    display: none !important;
+  }
+  .sa-main {
+    margin-left: 0 !important;
+    padding: 0 !important;
+  }
+  body, html.dark body {
+    background: #ffffff !important;
+    color: #0f172a !important;
+  }
+  .card, .kpi-tile {
+    background: #ffffff !important;
+    border: 1px solid #cbd5e1 !important;
+    box-shadow: none !important;
+  }
+  .text-white, .text-gray-200, .text-gray-300, .kpi-tile__value {
+    color: #0f172a !important;
+  }
+  .text-gray-400, .text-gray-500, .kpi-tile__label, .kpi-tile__sub {
+    color: #475569 !important;
+  }
+}

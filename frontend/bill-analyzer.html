@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>Bill Analyzer — Solar Advisor</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            solar: { 400:'#fbbf24', 500:'#f59e0b', 600:'#d97706' },
+            flame: { 500:'#f97316' }
+          },
+          fontFamily: {
+            sans:    ['Inter', 'sans-serif'],
+            display: ['Space Grotesk', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+
+  <!-- Shared design system + Bill Analyzer page stylesheet -->
+  <link rel="stylesheet" href="css/shared.css"/>
+  <link rel="stylesheet" href="css/pages/bill-analyzer.css?v=gemini-only-1"/>
+</head>
+<body>
+
+<div id="sa-sidebar-root"></div>
+
+<main class="sa-main">
+
+  <!-- Topbar -->
+  <header class="sa-topbar">
+    <div class="sa-topbar__left">
+      <button class="sa-mob-menu-btn" onclick="SA.Sidebar.open()" aria-label="Open menu">
+        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+        </svg>
+      </button>
+      <div>
+        <h1 class="sa-page-title">Electricity Bill Analyzer</h1>
+        <p class="sa-page-subtitle">Plan solar from your monthly units or check the charges on a residential bill.</p>
+      </div>
+    </div>
+    <div class="sa-topbar__right">
+      <a href="#solarHandoffSection" class="sa-btn-ghost sa-btn-sm">Plan from my units</a>
+      <a href="solar-calculator.html" class="sa-btn-ghost sa-btn-sm">Solar Calculator →</a>
+    </div>
+  </header>
+
+  <!-- Main Content Grid -->
+  <div class="ba-grid">
+
+    <!-- Left: Scan (when configured) + Simplified Bill Form -->
+    <section class="ba-panel" aria-label="Bill input">
+      <fieldset id="billEntryMode" class="ba-entry-mode">
+        <legend class="sr-only">How would you like to enter your bill?</legend>
+        <label><input type="radio" name="billMode" value="scan" checked/> Scan a bill</label>
+        <label><input type="radio" name="billMode" value="manual" id="manualMode"/> Enter manually</label>
+      </fieldset>
+
+      <details id="billAmountEstimate">
+        <summary>I only know my bill amount</summary>
+        <form id="billAmountForm">
+          <p>Use the current month’s charges before any arrears. This gives a rough range for solar planning.</p>
+          <div class="ba-bill-fields">
+            <label>Electricity provider<select id="amountProvider" class="sa-field" required><option value="">Choose provider</option><option value="LESCO">LESCO</option><option value="other">Other or unsure</option></select></label>
+            <label>Bill month<input id="amountMonth" class="sa-field" type="month" required></label>
+            <label>Bill amount (Rs.)<input id="amountPkr" class="sa-field" type="number" min="1" max="1000000" required></label>
+          </div>
+          <p>For LESCO homes on a non-time-of-use tariff. <a class="sa-link" href="appliances.html">Estimate from my appliances</a></p>
+          <button type="submit" class="sa-btn-ghost sa-btn-md">Estimate monthly units</button>
+          <p id="amountStatus" role="status"></p>
+          <button id="useBillAmount" type="button" class="sa-btn-primary sa-btn-md" hidden>Use estimate for solar sizing</button>
+        </form>
+      </details>
+
+      <!-- Optional Bill Scanner (shown compactly; upload enabled when configured) -->
+      <div class="ba-scanner" id="billScannerSection" aria-labelledby="ba-scanner-heading">
+        <div class="ba-scanner__head">
+          <h2 id="ba-scanner-heading" class="ba-scanner__title">Scan your bill</h2>
+          <span id="scannerStatusBadge" class="sa-badge sa-badge-blue">Checking…</span>
+        </div>
+
+        <div id="scannerConfiguredBody" class="hidden">
+          <input id="billScanFile" type="file" accept="image/jpeg,image/png,application/pdf,.jpg,.jpeg,.png,.pdf"
+                 class="ba-file-input" aria-label="Choose a bill photo or PDF"/>
+          <img id="billPhotoPreview" class="ba-bill-photo hidden" alt="Your selected electricity bill"/>
+          <p class="ba-scanner__privacy">
+            Choose a photo or PDF up to 5 MB. Selecting Scan uploads the file for processing. Review the values against your bill.
+          </p>
+          <button id="scanBillBtn" type="button" class="sa-btn-primary sa-btn-sm w-full mt-2.5">
+            Scan
+          </button>
+          <progress id="geminiScanProgress" class="ba-scan-progress" aria-label="Scanning bill" hidden></progress>
+        </div>
+        <div id="scanReviewBanner" class="hidden" aria-live="polite"></div>
+        <div id="scanNoticeBox" class="ba-scan-notice hidden" role="alert"></div>
+      </div>
+
+      <div id="billEstimatePanel" class="hidden">
+      <h2 id="ba-form-heading" class="ba-panel__title">Estimate my bill</h2>
+      <p class="ba-panel__sub">Residential tariffs for September–November 2026.</p>
+
+      <form id="billAnalyzerForm" class="mt-4 space-y-4" novalidate>
+        <label for="billProvider" class="ba-label">Company printed on your bill</label>
+        <select id="billProvider" class="sa-field">
+          <option value="" selected disabled>Choose your electricity company</option>
+          <option value="LESCO">LESCO (Lahore)</option>
+          <option value="IESCO">IESCO (Islamabad)</option>
+          <option value="K-Electric">K-Electric (Karachi)</option>
+          <option value="other">Another electricity company</option>
+        </select>
+        <p id="providerCoverage" class="ba-hint" aria-live="polite"></p>
+        <a id="otherUtilitySolarLink" class="hidden underline" href="#solarHandoffSection">Plan solar from my units</a>
+        <fieldset id="providerBillFields" class="space-y-4 hidden">
+        <div class="ba-bill-fields">
+          <div>
+            <label for="billingMonthInput" class="ba-label">Billing Month *</label>
+            <input id="billingMonthInput" name="billing_month" type="month" value="2026-11" class="sa-field"/>
+            <p class="ba-hint">Bill estimate covers Sep–Nov 2026. Other months still work for solar sizing.</p>
+          </div>
+          <div>
+            <label for="sanctionedLoadInput" class="ba-label">
+              Approved load (kW)
+            </label>
+            <input id="sanctionedLoadInput" name="sanctioned_load_kw" type="number" min="0.5" max="50" step="0.5"
+                   aria-describedby="sanctionedLoadHint" value="" placeholder="e.g., 2" class="sa-field"/>
+            <p id="sanctionedLoadHint" class="ba-hint">Copy <strong>SAN LOAD</strong> from the top right of your bill (e.g., 2 kW).</p>
+          </div>
+        </div>
+
+        <!-- Single-register Monthly Units (shown unless SAN LOAD >= 5 kW) -->
+        <div id="billUnitsWrap">
+          <label for="billUnits" class="ba-label">Monthly Units (kWh) *</label>
+          <input id="billUnits" name="units" type="number" min="0" step="0.01"
+                 placeholder="e.g., 450" class="sa-field"/>
+          <p class="ba-hint">Total units consumed in this billing month.</p>
+        </div>
+
+        <!-- Progressive Disclosure: 6-Month Protection Status (ONLY when SAN LOAD < 5 kW and units <= 200) -->
+        <div id="protectionStatusWrap" class="ba-conditional-box hidden">
+          <label for="protectionStatusSelect" class="ba-label">6-Month Protection Status (required for &le; 200 kWh)</label>
+          <select id="protectionStatusSelect" name="protection_status" class="sa-field">
+            <option value="unknown" selected>Not sure (confirm on your bill)</option>
+            <option value="unprotected">Un-Protected (exceeded 200 kWh in any of past 6 months)</option>
+            <option value="protected">Protected (&le; 200 kWh in all of past 6 months)</option>
+            <option value="lifeline">Lifeline (&le; 100 kWh for 12 months, &le; 1 kW — not modeled)</option>
+          </select>
+          <p class="ba-hint">Protected status depends on 6 consecutive months of usage and cannot be guessed from one bill.</p>
+        </div>
+
+        <!-- Progressive Disclosure: Time-of-Use fields (ONLY when SAN LOAD >= 5 kW) -->
+        <div id="touScopeFields" class="ba-conditional-box space-y-3 hidden">
+          <p class="ba-conditional-title">Time-of-Use Meter (&ge; 5 kW Sanctioned Load)</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="peakUnitsInput" class="ba-label">Peak Units (kWh) *</label>
+              <input id="peakUnitsInput" name="peak_units" type="number" min="0" step="0.01"
+                     placeholder="e.g., 150" class="sa-field"/>
+            </div>
+            <div>
+              <label for="offpeakUnitsInput" class="ba-label">Off-Peak Units (kWh) *</label>
+              <input id="offpeakUnitsInput" name="offpeak_units" type="number" min="0" step="0.01"
+                     placeholder="e.g., 350" class="sa-field"/>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="mdiKwInput" class="ba-label">Measured demand (MDI in kW) <span id="mdiRequirement" class="text-gray-400 font-normal"></span></label>
+              <input id="mdiKwInput" name="mdi_kw" type="number" min="0" max="100" step="0.1"
+                     placeholder="Leave blank if <= 50% load" class="sa-field"/>
+            </div>
+            <div>
+              <label for="filerStatusSelect" class="ba-label">Tax Filing Status</label>
+              <select id="filerStatusSelect" name="filer_status" class="sa-field">
+                <option value="filer" selected>Filer (Active Taxpayers List)</option>
+                <option value="non_filer">Non-Filer (7.5% AIT if &ge; Rs. 25,000)</option>
+              </select>
+            </div>
+          </div>
+          <p class="ba-hint" id="touTotalPreview">Enter both Peak and Off-Peak units (enter 0 and 0 for zero-import fixed floor).</p>
+        </div>
+
+        <!-- Optional Payable Within Due Date -->
+        <div>
+          <label for="actualBillAmount" class="ba-label">
+            Payable Within Due Date (PKR) <span class="text-gray-400 font-normal">(Optional)</span>
+          </label>
+          <input id="actualBillAmount" name="actual_bill_pkr" type="number" min="1" step="1"
+                 placeholder="Optional, e.g., 25200" class="sa-field"/>
+          <p class="ba-hint">Enter your printed bill total to compare against the ex-fuel-adjustment estimate.</p>
+        </div>
+
+        <div id="billFormError" class="ba-error hidden" role="alert"></div>
+
+        <button id="analyzeBillBtn" type="submit" class="sa-btn-primary sa-btn-md w-full">
+          Estimate Bill
+        </button>
+        </fieldset>
+      </form>
+      </div>
+    </section>
+
+    <!-- Right: Bill Result + Bill-History-to-Solar Planning -->
+    <div class="space-y-5">
+
+      <!-- Card 1: Bill Estimate & Accessible Disclosures -->
+      <section id="billEstimateResult" class="ba-panel hidden" aria-labelledby="ba-result-heading">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div>
+            <h2 id="ba-result-heading" class="ba-panel__title">Bill Estimate</h2>
+            <p id="resultSubheading" class="ba-panel__sub"></p>
+          </div>
+          <span id="tariffPeriodBadge" class="sa-badge sa-badge-green"></span>
+          <span id="slabBadge" class="sa-badge sa-badge-blue hidden">—</span>
+        </div>
+
+        <!-- Empty State -->
+        <div id="billEmptyState" class="py-7 text-center text-sm text-gray-400">
+          Enter your bill details to see the estimate.
+        </div>
+
+        <!-- Unsupported / Refused Bill Estimate Notice (while keeping Solar Planning open) -->
+        <div id="billRefusedBox" class="ba-refused-box hidden" role="status"></div>
+
+        <!-- Populated Results -->
+        <div id="billResultsContainer" class="hidden">
+          <!-- Prominent Ex-Fuel-Adjustment Estimate & Optional Actual Comparison -->
+          <div class="ba-kpi-row">
+            <div class="ba-kpi ba-kpi--estimate">
+              <p id="estKpiEyebrow" class="ba-kpi__eyebrow">Estimated Bill (Ex-Fuel Adjustment)</p>
+              <p id="estTotalDisplay" class="ba-kpi__value">—</p>
+              <p id="estRateDisplay" class="ba-kpi__meta">—</p>
+            </div>
+            <div class="ba-kpi ba-kpi--actual" id="actualKpiCard">
+              <p class="ba-kpi__eyebrow">Payable Within Due Date (Entered)</p>
+              <p id="actualTotalDisplay" class="ba-kpi__value">Not entered</p>
+              <p id="actualRateDisplay" class="ba-kpi__meta">Enter optional PKR total to compare</p>
+            </div>
+          </div>
+
+          <!-- Variance Callout (only shown when actual_bill_pkr is provided) -->
+          <div id="varianceCallout" class="ba-variance-box hidden"></div>
+
+          <!-- Accessible Disclosure 1: Itemized Charge Breakdown -->
+          <details class="ba-disclosure-details" id="chargeDetailsDisclosure">
+            <summary class="ba-disclosure-summary">View itemized charge breakdown</summary>
+            <div class="ba-disclosure-content">
+              <div class="overflow-x-auto">
+                <table class="ba-table" aria-label="Itemized electricity bill breakdown">
+                  <thead>
+                    <tr>
+                      <th>Charge Component</th>
+                      <th>Basis</th>
+                      <th>Amount (PKR)</th>
+                    </tr>
+                  </thead>
+                  <tbody id="billBreakdownRows"></tbody>
+                </table>
+              </div>
+            </div>
+          </details>
+
+          <!-- Accessible Disclosure 2: Limitations, Assumptions & Named Primary Sources -->
+          <details class="ba-disclosure-details mt-3" id="tariffSourcesDisclosure">
+            <summary class="ba-disclosure-summary">Limitations, assumptions &amp; official sources</summary>
+            <div id="tariffDisclosure" class="ba-disclosure-content"></div>
+          </details>
+        </div>
+      </section>
+
+      <!-- Card 2: Monthly Usage History -> Solar Sizing Handoff -->
+      <section class="ba-panel" id="solarHandoffSection" aria-labelledby="ba-history-heading">
+        <div class="flex flex-wrap items-start justify-between gap-3 mb-3">
+          <div>
+            <h2 id="ba-history-heading" class="ba-panel__title">Plan Solar From Your Monthly Bills</h2>
+            <p class="ba-panel__sub">
+              Use bills from any electricity company. Add the months you have, up to 12.
+            </p>
+          </div>
+          <span id="historyCoverageBadge" class="sa-badge sa-badge-blue">0 of 12 months</span>
+        </div>
+
+        <!-- Add a Dated Month Row -->
+        <div class="ba-history-add">
+          <div>
+            <label for="historyMonthInput" class="ba-label">Month</label>
+            <input id="historyMonthInput" type="month" value="2026-10" class="sa-field"/>
+          </div>
+          <div>
+            <label for="historyUnitsInput" class="ba-label">Units (kWh)</label>
+            <input id="historyUnitsInput" type="number" min="0" step="0.01" placeholder="e.g., 520 (0 allowed)" class="sa-field"/>
+          </div>
+          <div class="ba-history-add__btn">
+            <button type="button" id="addHistoryRowBtn" class="sa-btn-ghost sa-btn-md w-full">+ Add Month</button>
+          </div>
+        </div>
+
+        <div id="historyErrorBox" class="ba-error hidden" role="alert"></div>
+
+        <!-- Recorded Monthly Rows Table -->
+        <div id="historyEmptyState" class="ba-history-empty">
+          No monthly bills added yet. Enter a bill above or add dated months here, or
+          <a href="appliances.html" class="text-amber-400 underline font-medium">estimate your load from appliances</a>
+          if you have no bills yet.
+        </div>
+
+        <div id="historyTableWrap" class="hidden mt-3">
+          <div class="overflow-x-auto">
+            <table class="ba-table ba-history-table" aria-label="Recorded monthly electricity usage history">
+              <thead>
+                <tr>
+                  <th>Month</th>
+                  <th>Recorded Units</th>
+                  <th>Source</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="historyRowsBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Observed History Summary Metrics -->
+        <div id="historySummaryBox" class="ba-history-summary hidden">
+          <div class="ba-history-stats">
+            <div class="ba-hstat">
+              <span class="ba-hstat__label">Mean of Observed Months</span>
+              <strong id="histMeanVal" class="ba-hstat__val">—</strong>
+            </div>
+            <div class="ba-hstat">
+              <span class="ba-hstat__label">Highest Recorded Month</span>
+              <strong id="histPeakVal" class="ba-hstat__val">—</strong>
+            </div>
+            <div class="ba-hstat">
+              <span id="histAnnualLabel" class="ba-hstat__label">Annualized Preliminary Estimate</span>
+              <strong id="histAnnualVal" class="ba-hstat__val">—</strong>
+            </div>
+          </div>
+
+          <div id="histSummerWarning" class="ba-summer-warn hidden" role="status"></div>
+        </div>
+
+        <!-- City + Continue to Solar Sizing + Appliance Alternative -->
+        <div class="ba-handoff-footer">
+          <div class="ba-handoff-city">
+            <label for="handoffCitySelect" class="ba-label">City for Solar Sizing</label>
+            <select id="handoffCitySelect" class="sa-field">
+              <option value="Lahore">Lahore (Punjab)</option>
+              <option value="Karachi">Karachi (Sindh)</option>
+              <option value="Islamabad">Islamabad (ICT)</option>
+              <option value="Quetta">Quetta (Balochistan)</option>
+              <option value="Multan">Multan (Punjab)</option>
+              <option value="Peshawar">Peshawar (KPK)</option>
+              <option value="Faisalabad">Faisalabad (Punjab)</option>
+              <option value="Hyderabad">Hyderabad (Sindh)</option>
+              <option value="Sukkur">Sukkur (Sindh)</option>
+              <option value="Rawalpindi">Rawalpindi (Punjab)</option>
+              <option value="Bahawalpur">Bahawalpur (Punjab)</option>
+              <option value="Gwadar">Gwadar (Balochistan)</option>
+              <option value="Sialkot">Sialkot (Punjab)</option>
+            </select>
+          </div>
+          <div class="ba-handoff-actions">
+            <button type="button" id="continueToSolarBtn" class="sa-btn-primary sa-btn-md" disabled>
+              Continue to Solar Sizing →
+            </button>
+            <a href="battery-backup.html" class="sa-btn-ghost sa-btn-md">Plan battery backup</a>
+            <a href="appliances.html" id="noBillsApplianceLink" class="sa-btn-ghost sa-btn-md">
+              No Bills / Adding New AC? Use Appliances →
+            </a>
+          </div>
+        </div>
+        <p class="ba-hint mt-2">
+          If you already entered bills for your home, avoid re-entering existing appliances in the Appliance Manager so your load is not double-counted.
+        </p>
+      </section>
+
+    </div>
+
+  </div>
+</main>
+
+<!-- MVC Load Order: Model → App → Sidebar → API → Controller -->
+<script src="js/model.js"></script>
+<script src="js/app.js"></script>
+<script src="js/components/sidebar.js"></script>
+<script src="js/api.js"></script>
+<script src="js/controllers/bill-analyzer.js?v=bill-scan-2"></script>
+</body>
+</html>

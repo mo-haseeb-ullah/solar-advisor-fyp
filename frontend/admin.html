@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Admin Panel — Tariff Management — Solar Advisor</title>
+
+  <!-- Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+
+  <!-- Tailwind CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            solar: { 400:'#fbbf24', 500:'#f59e0b', 600:'#d97706' },
+            flame: { 400:'#fb923c', 500:'#f97316', 600:'#ea580c' },
+            navy:  { 900:'#0f172a', 950:'#060d1a' },
+          },
+          fontFamily: {
+            sans:    ['Inter', 'sans-serif'],
+            display: ['Space Grotesk', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <!-- Shared + Page Styles -->
+  <link rel="stylesheet" href="css/shared.css"/>
+  <link rel="stylesheet" href="css/pages/admin.css"/>
+
+  <!-- Core Scripts -->
+  <script src="js/model.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/components/sidebar.js"></script>
+  <script src="js/api.js"></script>
+</head>
+<body>
+
+<div id="sa-sidebar-root"></div>
+
+<div class="sa-main">
+
+  <!-- Topbar -->
+  <div class="sa-topbar">
+    <div class="sa-topbar__left">
+      <button class="sa-mob-menu-btn" onclick="SA.Sidebar.open()" aria-label="Open navigation">
+        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+        </svg>
+      </button>
+      <div>
+        <h1 class="sa-page-title">Admin Panel — Tariff Management</h1>
+        <p class="sa-page-subtitle">Effective-dated LESCO A-1(a) tariff preview, activation, and audit history</p>
+      </div>
+    </div>
+    <div class="sa-topbar__right">
+      <span id="adminRoleBadge" class="sa-badge sa-badge-blue">Checking access…</span>
+    </div>
+  </div>
+
+  <!-- Guard State (Shown for Guests / Ordinary Users / Errors) -->
+  <section id="adminGuardSection" class="adm-guard" aria-live="polite">
+    <h2 id="adminGuardTitle" class="adm-panel__title">Verifying Admin Access…</h2>
+    <p id="adminGuardMessage" class="adm-panel__sub mt-2">
+      Checking your authenticated account role with the server.
+    </p>
+    <div id="adminGuardActions" class="mt-5 flex flex-wrap gap-3 hidden">
+      <a id="adminGuardLoginLink" href="login.html" class="sa-btn-primary sa-btn-sm">Sign In</a>
+      <a href="dashboard.html" class="sa-btn-ghost sa-btn-sm">Back to Dashboard</a>
+    </div>
+  </section>
+
+  <!-- Authorized Admin Workspace (Hidden until server verifies admin role) -->
+  <div id="adminWorkspace" class="space-y-5 hidden">
+
+    <!-- 1. Bundled Official Baseline (Read-Only) -->
+    <section class="adm-panel" aria-labelledby="baseline-heading">
+      <div class="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <h2 id="baseline-heading" class="adm-panel__title">Preserved Bundled Official Baseline</h2>
+            <span class="sa-badge sa-badge-green">Immutable Reference</span>
+          </div>
+          <p id="baselineSummaryText" class="adm-panel__sub mt-1">Loading bundled baseline…</p>
+        </div>
+        <button id="loadBaselineBtn" type="button" class="sa-btn-ghost sa-btn-sm">
+          Reset Form to Official Baseline
+        </button>
+      </div>
+      <div id="baselineMetaGrid" class="adm-kpi-grid mt-4"></div>
+    </section>
+
+    <!-- 2. Draft, Preview & Activate Effective-Dated Version -->
+    <section class="adm-panel" aria-labelledby="draft-heading">
+      <h2 id="draft-heading" class="adm-panel__title">Preview &amp; Activate LESCO A-1(a) Tariff Version</h2>
+      <p class="adm-panel__sub">
+        Operator-supplied versions are stored separately from the bundled GoP baseline and labeled honestly in bill and cost calculations.
+        Earlier billing periods and existing saved report snapshots remain unchanged.
+      </p>
+
+      <div id="adminFeedbackBox" class="adm-alert hidden mt-4" role="alert"></div>
+
+      <form id="tariffDraftForm" class="mt-4 space-y-5" novalidate>
+        <!-- Metadata Row -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div>
+            <label for="versionCode" class="adm-label">Version Code *</label>
+            <input id="versionCode" type="text" class="sa-field" placeholder="e.g. lesco-a1a-2026-11-op1" required/>
+            <p class="adm-hint">Unique ID (3–64 chars: letters, digits, ., _, -).</p>
+          </div>
+          <div>
+            <label for="effFromMonth" class="adm-label">Effective From Month *</label>
+            <input id="effFromMonth" type="month" class="sa-field" value="2026-11" required/>
+          </div>
+          <div>
+            <label for="effToMonth" class="adm-label">Effective To Month *</label>
+            <input id="effToMonth" type="month" class="sa-field" value="2026-11" required/>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <label for="sourceReference" class="adm-label">Source / Provenance Reference *</label>
+            <input id="sourceReference" type="text" class="sa-field"
+                   placeholder="e.g. Operator-entered LESCO QTA revision (test schedule)" required/>
+          </div>
+          <div>
+            <label for="changeSummary" class="adm-label">Change Summary (optional)</label>
+            <input id="changeSummary" type="text" class="sa-field"
+                   placeholder="e.g. Adjusted QTA and 401-500 slab rate for Nov 2026"/>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <label for="sourceUrl" class="adm-label">Source URL (optional, http/https)</label>
+            <input id="sourceUrl" type="url" class="sa-field" placeholder="https://nepra.org.pk/..."/>
+          </div>
+          <div>
+            <label for="sourceNotes" class="adm-label">Operator Notes (optional)</label>
+            <input id="sourceNotes" type="text" class="sa-field" placeholder="Notes recorded in activation history"/>
+          </div>
+        </div>
+
+        <!-- Taxes & Surcharges -->
+        <div>
+          <h3 class="text-sm font-semibold mb-2">Taxes &amp; Surcharges (LESCO A-1(a))</h3>
+          <div class="grid grid-cols-2 md:grid-cols-5 gap-3">
+            <div>
+              <label for="qtaPerKwh" class="adm-label">QTA (Rs/kWh)</label>
+              <input id="qtaPerKwh" type="number" step="0.0001" class="sa-field"/>
+            </div>
+            <div>
+              <label for="fcSurcharge" class="adm-label">FC-Surcharge (Rs/kWh)</label>
+              <input id="fcSurcharge" type="number" step="0.01" class="sa-field"/>
+            </div>
+            <div>
+              <label for="edPercent" class="adm-label">Electricity Duty (%)</label>
+              <input id="edPercent" type="number" step="0.01" class="sa-field"/>
+            </div>
+            <div>
+              <label for="gstPercent" class="adm-label">GST (%)</label>
+              <input id="gstPercent" type="number" step="0.01" class="sa-field"/>
+            </div>
+            <div>
+              <label for="qtaSroLabel" class="adm-label">QTA Basis Label</label>
+              <input id="qtaSroLabel" type="text" class="sa-field"/>
+            </div>
+          </div>
+        </div>
+
+        <!-- Slab Rates Table -->
+        <div>
+          <h3 class="text-sm font-semibold mb-2">Slab Variable Rates &amp; Monthly Fixed Charges</h3>
+          <div class="adm-table-wrap">
+            <table class="adm-table">
+              <thead>
+                <tr>
+                  <th>Class</th>
+                  <th>Slab</th>
+                  <th>Variable Rate (Rs/kWh)</th>
+                  <th>Fixed Charge (Rs/kW/mo)</th>
+                </tr>
+              </thead>
+              <tbody id="slabEditorBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Sample Preview Parameters -->
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-3 pt-2 border-t border-white/10">
+          <div>
+            <label for="sampleUnits" class="adm-label">Preview Sample Units (kWh)</label>
+            <input id="sampleUnits" type="number" min="1" max="10000" step="1" value="450" class="sa-field"/>
+          </div>
+          <div>
+            <label for="sampleLoadKw" class="adm-label">Preview Load (kW &lt; 5)</label>
+            <input id="sampleLoadKw" type="number" min="0.5" max="4.9" step="0.5" value="1" class="sa-field"/>
+          </div>
+          <div>
+            <label for="sampleMonth" class="adm-label">Preview Billing Month</label>
+            <input id="sampleMonth" type="month" value="2026-11" class="sa-field"/>
+          </div>
+          <div>
+            <label for="sampleProtection" class="adm-label">Preview Consumer Class</label>
+            <select id="sampleProtection" class="sa-field">
+              <option value="unprotected" selected>Un-Protected</option>
+              <option value="protected">Protected (&le; 200 kWh)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Explicit Conflict Supersede Option -->
+        <label class="flex items-start gap-2.5 text-xs text-gray-400 cursor-pointer">
+          <input id="supersedeOverlapping" type="checkbox" class="mt-0.5"/>
+          <span>
+            Supersede overlapping active operator-supplied tariff version(s) if a date-range conflict exists.
+            (Bundled official baseline is never deleted.)
+          </span>
+        </label>
+
+        <!-- Actions -->
+        <div class="flex flex-wrap gap-3 pt-1">
+          <button id="previewTariffBtn" type="button" class="sa-btn-ghost sa-btn-sm">
+            Preview Impact
+          </button>
+          <button id="activateTariffBtn" type="submit" class="sa-btn-primary sa-btn-sm">
+            Activate Tariff Version
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <!-- 3. Preview Output Card -->
+    <section id="previewResultCard" class="adm-panel hidden" aria-labelledby="preview-heading">
+      <div class="flex items-center justify-between flex-wrap gap-2">
+        <h2 id="preview-heading" class="adm-panel__title">Preview Comparison (Not Yet Activated)</h2>
+        <span id="previewStatusBadge" class="sa-badge sa-badge-solar">Draft Preview</span>
+      </div>
+      <div id="previewConflictBox" class="adm-alert adm-alert--warn hidden mt-3"></div>
+      <div id="previewKpiGrid" class="adm-kpi-grid mt-4"></div>
+    </section>
+
+    <!-- 4. Activation History -->
+    <section class="adm-panel" aria-labelledby="history-heading">
+      <div class="flex items-center justify-between flex-wrap gap-2">
+        <div>
+          <h2 id="history-heading" class="adm-panel__title">Activation History</h2>
+          <p class="adm-panel__sub">Audit log of all operator-supplied LESCO A-1(a) versions (newest first).</p>
+        </div>
+        <span id="activeCountBadge" class="sa-badge sa-badge-blue">0 Active</span>
+      </div>
+      <div class="adm-table-wrap mt-4">
+        <table class="adm-table">
+          <thead>
+            <tr>
+              <th>Version Code</th>
+              <th>Effective Period</th>
+              <th>Status</th>
+              <th>Source / Provenance</th>
+              <th>Activated By</th>
+              <th>Activated At (UTC)</th>
+            </tr>
+          </thead>
+          <tbody id="historyTableBody">
+            <tr><td colspan="6" class="text-center text-gray-400 py-4">No operator-supplied versions activated yet.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  </div><!-- /#adminWorkspace -->
+
+</div><!-- /.sa-main -->
+
+<script src="js/controllers/admin.js"></script>
+</body>
+</html>

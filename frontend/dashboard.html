@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Your dashboard — Solar Advisor</title>
+  <link rel="stylesheet" href="css/shared.css">
+  <link rel="stylesheet" href="css/pages/dashboard-preview.css">
+  <script src="js/model.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/components/sidebar.js"></script>
+  <script src="js/api.js"></script>
+  <script defer src="js/controllers/dashboard-preview.js"></script>
+</head>
+<body>
+  <div id="sa-sidebar-root"></div>
+  <main class="sa-main">
+    <header class="sa-topbar">
+      <div class="sa-topbar__left">
+        <button class="sa-mob-menu-btn" type="button" aria-label="Open navigation" onclick="SA.Sidebar.open()">☰</button>
+        <h1 class="sa-page-title">Your dashboard</h1>
+      </div>
+    </header>
+    <div class="dashboard">
+      <p id="loadStatus" role="status">Loading your household…</p>
+      <button id="reload" hidden>Try again</button>
+      <section id="goalPanel" class="panel" aria-labelledby="goalTitle">
+        <h2 id="goalTitle">System type</h2>
+        <div class="sourcebar" role="group" aria-labelledby="goalTitle">
+          <span class="goal-choice">
+            <button type="button" data-goal="on-grid">On-grid</button>
+            <button type="button" class="goal-info" aria-label="About On-grid" aria-expanded="false" aria-controls="info-on-grid">ⓘ</button>
+            <span class="goal-tip" id="info-on-grid" hidden>Want a lower bill while the grid is available?</span>
+          </span>
+          <span class="goal-choice">
+            <button type="button" data-goal="hybrid">Hybrid</button>
+            <button type="button" class="goal-info" aria-label="About Hybrid" aria-expanded="false" aria-controls="info-hybrid">ⓘ</button>
+            <span class="goal-tip" id="info-hybrid" hidden>Want lower bills and backup for essential appliances?</span>
+          </span>
+          <span class="goal-choice">
+            <button type="button" data-goal="off-grid">Off-grid</button>
+            <button type="button" class="goal-info" aria-label="About Off-grid" aria-expanded="false" aria-controls="info-off-grid">ⓘ</button>
+            <span class="goal-tip" id="info-off-grid" hidden>Need to power a home without a grid connection?</span>
+          </span>
+        </div>
+        <p id="goalNote" role="status"></p>
+        <a id="goalBackup" href="battery-backup.html" hidden>Choose backup appliances and hours →</a>
+      </section>
+      <section id="start" class="panel" hidden>
+        <div class="start-cover"><div><h2>Plan solar for your home</h2>
+        <p>Start with a bill or the appliances you use to see how many panels your home needs.</p></div><div class="scene-slot"></div></div>
+        <div class="routes">
+          <a href="bill-analyzer.html"><strong>Use my electricity bills →</strong><small>Start with the units on one bill.</small></a>
+          <a href="appliances.html"><strong>Choose my appliances →</strong><small>Estimate usage from what you run at home.</small></a>
+        </div>
+      </section>
+      <div id="household" hidden>
+        <div class="sourcebar" role="group" aria-label="Base my plan on">
+          <strong>Base my plan on</strong>
+          <button id="bills">My bills</button><button id="appliances">My appliances</button>
+          <a id="editUsage"></a>
+        </div>
+        <section class="panel plan" aria-labelledby="planTitle">
+          <div class="scene-slot"></div>
+          <div class="plan-body"><h2 id="planTitle">Your solar plan</h2>
+          <p id="panels" role="status"></p>
+          <p id="usage"></p><p id="roofNote" hidden></p>
+          <details id="sizingReason" hidden><summary>Why this many panels?</summary><p id="sizingExplanation"></p></details>
+          <div id="actions" class="actions" hidden>
+            <a id="next" class="primary"></a><a id="details">View plan details</a>
+          </div>
+          <button id="retryPlan" hidden>Retry sizing</button>
+          </div>
+          <dl id="metrics" hidden>
+            <div><dt>Array capacity</dt><dd id="capacity"></dd></div>
+            <div><dt>Estimated yearly generation</dt><dd id="output"></dd></div>
+          </dl>
+        </section>
+      </div>
+      <div class="lower">
+        <section id="chart" class="panel" hidden>
+          <div class="chart-head"><h2 id="chartTitle"></h2>
+          <div id="chartModes" role="group" aria-label="Chart display"><button id="byUnits" aria-pressed="true">Units</button><button id="relative" aria-pressed="false">Share</button></div></div>
+          <p id="peakBill" hidden></p>
+          <div id="bars"></div>
+          <p id="shareBasis" hidden></p>
+          <details id="categoryDetails" hidden>
+            <summary>Monthly use by category</summary>
+            <dl id="categoryRows"></dl>
+          </details>
+          <a id="chartLink"></a>
+        </section>
+      <section id="further" class="panel" hidden>
+        <h2>Explore your options</h2>
+        <div class="routes">
+          <a id="backup" href="battery-backup.html"><strong>Plan battery backup →</strong><small id="backupHint"></small></a>
+          <a id="compare" hidden><strong>Compare system sizes →</strong><small>See how a smaller or larger system changes the estimate.</small></a>
+        </div>
+        <div class="links"><a id="payback" hidden>Cost and payback</a><a id="impact" hidden>Environmental impact</a><a href="reports.html">Saved reports</a></div>
+      </section>
+      </div>
+    </div>
+  </main>
+  <template id="solarScene"><div class="solar-scene" aria-hidden="true">
+    <div class="orbit"></div><div class="sun-disc"></div><div class="terrain"></div>
+    <div class="array-frame"><div class="array-face"></div></div>
+  </div></template>
+</body>
+</html>

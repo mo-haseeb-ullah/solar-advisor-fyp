@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>System Comparison — Solar Advisor</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'"/>
+
+  <link rel="stylesheet" href="css/pages/comparison-utilities.css"/>
+  <link rel="stylesheet" href="css/shared.css"/>
+  <link rel="stylesheet" href="css/pages/system-comparison.css"/>
+
+  <!-- Pinned local Chart.js v4.4.7 (MIT License) for reliable offline demo path -->
+  <script src="js/vendor/chart.umd.min.js"></script>
+
+  <script src="js/model.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/components/sidebar.js"></script>
+  <script src="js/api.js"></script>
+  <script defer src="js/components/planning-goal.js"></script>
+</head>
+
+<body>
+
+  <div id="sa-sidebar-root"></div>
+
+  <div class="sa-main">
+
+    <!-- ── Page Topbar ── -->
+    <div class="sa-topbar">
+      <div class="sa-topbar__left">
+        <button class="sa-mob-menu-btn" onclick="SA.Sidebar.open()" aria-label="Open navigation">
+          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+          </svg>
+        </button>
+        <div>
+          <h1 class="sa-page-title">Solar System Comparison</h1>
+          <p class="sa-page-subtitle" id="subTitle">Compare the price and savings of two or three systems for the same home.</p>
+        </div>
+      </div>
+      <div class="sa-topbar__right">
+        <a href="solar-calculator.html" class="sa-btn-ghost sa-btn-sm">Solar Sizing</a>
+        <a href="cost-estimate.html" class="sa-btn-ghost sa-btn-sm">Cost Estimate</a>
+      </div>
+    </div>
+
+    <!-- ── Validation / API Error Banner ── -->
+    <p class="sa-page-subtitle" id="planningGoal" hidden><span></span> <a href="dashboard.html#goalTitle">Change goal</a></p>
+    <div id="cmpErrorBanner"
+         class="hidden card p-4 mb-5 text-sm"
+         role="alert"
+         style="border-color:rgba(239,68,68,.45);background:rgba(239,68,68,.09);color:#fca5a5">
+    </div>
+
+    <p id="comparisonSourceNotice" role="status" hidden></p>
+    <section id="standaloneComparison" class="card cmp-start" hidden><h2>Compare off-grid equipment</h2>
+      <p>Compare backup hours for the same appliances and check how many panels fit. Standalone reliability depends on overnight demand and low-sun periods.</p>
+      <a href="battery-backup.html">Compare battery runtime</a> · <a href="solar-calculator.html#roofFeasibilityCard">Check roof fit</a>
+    </section>
+    <nav id="comparisonSources" aria-label="Base comparison on" hidden>
+      <span>Base comparison on</span>
+      <a href="?source=bills" data-source="bills">My bills</a>
+      <a href="?source=appliances" data-source="appliances">My appliances</a>
+    </nav>
+    <section id="comparisonStart" class="card cmp-start" hidden>
+      <h2>Which systems would you like to compare?</h2>
+      <p>Use your electricity bills or appliances to size a system for your home, or explore a sample household.</p>
+      <a class="sa-btn-primary" href="solar-calculator.html">Use my household</a>
+      <button class="sa-btn-ghost" id="tryExample" type="button">Try an example</button>
+    </section>
+    <div id="comparisonWorkspace" hidden>
+      <section class="card cmp-result" aria-labelledby="cardsHeading">
+        <div class="cmp-household-line">
+          <span id="householdSummaryLine" class="text-gray-400"></span>
+          <a id="editUsageSource" hidden></a>
+        </div>
+        <h2 id="cardsHeading">Compare your options</h2>
+        <p id="difference" role="status"></p>
+        <p id="comparisonRoofSummary" class="text-gray-400" hidden></p>
+        <p id="cmpTariffBanner" class="text-gray-400" hidden>
+          <a href="bill-analyzer.html#billAnalyzerForm" id="completeBillDetails">Complete bill details to see savings</a>
+          <span id="tariffCoverageNote" hidden>Savings and payback are unavailable for this bill’s tariff.</span>
+        </p>
+        <div id="comparisonCards" class="cmp-table-wrap"></div>
+      </section>
+    <!-- ══════════════════════════════════════════════════
+         2. SELECTABLE SYSTEM CONFIGURATIONS (2 OR 3 OPTIONS)
+    ══════════════════════════════════════════════════ -->
+    <section class="card p-5 mb-6" id="systemOptions" aria-labelledby="configHeading">
+      <h2 id="configHeading" class="font-display font-semibold text-white text-base mb-4">Customize systems</h2>
+      <div class="cmp-system-tools">
+        <div class="flex items-center gap-2" role="group" aria-label="Number of systems to compare">
+          <button type="button" id="mode2Btn" class="sa-btn-ghost sa-btn-sm" onclick="setOptionCount(2)">
+            Two systems
+          </button>
+          <button type="button" id="mode3Btn" class="sa-btn-primary sa-btn-sm" onclick="setOptionCount(3)">
+            Three systems
+          </button>
+        </div>
+        <button type="button" id="resetSystems" class="sa-btn-ghost sa-btn-sm" onclick="restoreRecommendations()">Restore recommended systems</button>
+        <span id="restoreStatus" class="text-xs text-gray-400" role="status"></span>
+      </div>
+
+      <div class="grid md:grid-cols-3 gap-4" id="optionSlotsGrid">
+        <!-- Option 1 -->
+        <div class="opt-slot opt-slot--a" data-slot="0">
+          <div class="flex items-center justify-between mb-3">
+            <span class="font-display font-semibold text-sm text-white flex items-center gap-2">
+              <span class="cmp-card__dot" style="background:#f59e0b"></span>
+              <span id="slot0Name">Option 1</span>
+            </span>
+            <span class="badge badge-solar" id="slot0PanelsBadge">6 panels</span>
+          </div>
+          <div class="space-y-3">
+            <div>
+              <label class="block text-xs text-gray-300 mb-1" for="opt0Size">System size</label>
+              <select id="opt0Size" class="field" onchange="onSlotSizeChange(0)">
+                <option value="3" selected>3 kW AC Class</option>
+                <option value="4">4 kW AC Class</option>
+                <option value="5">5 kW AC Class</option>
+                <option value="6">6 kW AC Class</option>
+                <option value="8">8 kW AC Class</option>
+                <option value="10">10 kW AC Class</option>
+                <option value="15">15 kW AC Class</option>
+                <option value="custom">Enter a panel count…</option>
+              </select>
+            </div>
+            <div id="opt0CustomWrap" class="hidden">
+              <label class="block text-xs text-gray-300 mb-1" for="opt0Panels">Number of panels</label>
+              <input type="number" id="opt0Panels" class="field" min="1" max="200" step="1" value="6"
+                     onchange="runComparison()"/>
+            </div>
+            <div>
+              <label class="block text-xs text-gray-300 mb-1" for="opt0Package">Equipment Package</label>
+              <select id="opt0Package" class="field" onchange="runComparison()">
+                <option value="standard" selected>Standard (Tier-1 + Growatt)</option>
+                <option value="economy">Economy (Budget + Local Inv.)</option>
+                <option value="premium">Premium (High-Eff + Huawei)</option>
+                <option value="hybrid_basic">Battery-ready inverter with basic mounting</option>
+                <option value="hybrid">Battery-ready inverter (battery priced separately)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Option 2 -->
+        <div class="opt-slot opt-slot--b" data-slot="1">
+          <div class="flex items-center justify-between mb-3">
+            <span class="font-display font-semibold text-sm text-white flex items-center gap-2">
+              <span class="cmp-card__dot" style="background:#38bdf8"></span>
+              <span id="slot1Name">Option 2</span>
+            </span>
+            <span class="badge badge-blue" id="slot1PanelsBadge">9 panels</span>
+          </div>
+          <div class="space-y-3">
+            <div>
+              <label class="block text-xs text-gray-300 mb-1" for="opt1Size">System size</label>
+              <select id="opt1Size" class="field" onchange="onSlotSizeChange(1)">
+                <option value="3">3 kW AC Class</option>
+                <option value="4">4 kW AC Class</option>
+                <option value="5" selected>5 kW AC Class</option>
+                <option value="6">6 kW AC Class</option>
+                <option value="8">8 kW AC Class</option>
+                <option value="10">10 kW AC Class</option>
+                <option value="15">15 kW AC Class</option>
+                <option value="custom">Enter a panel count…</option>
+              </select>
+            </div>
+            <div id="opt1CustomWrap" class="hidden">
+              <label class="block text-xs text-gray-300 mb-1" for="opt1Panels">Number of panels</label>
+              <input type="number" id="opt1Panels" class="field" min="1" max="200" step="1" value="9"
+                     onchange="runComparison()"/>
+            </div>
+            <div>
+              <label class="block text-xs text-gray-300 mb-1" for="opt1Package">Equipment Package</label>
+              <select id="opt1Package" class="field" onchange="runComparison()">
+                <option value="standard" selected>Standard (Tier-1 + Growatt)</option>
+                <option value="economy">Economy (Budget + Local Inv.)</option>
+                <option value="premium">Premium (High-Eff + Huawei)</option>
+                <option value="hybrid_basic">Battery-ready inverter with basic mounting</option>
+                <option value="hybrid">Battery-ready inverter (battery priced separately)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Option 3 (toggleable) -->
+        <div class="opt-slot opt-slot--c" id="optSlot2" data-slot="2">
+          <div class="flex items-center justify-between mb-3">
+            <span class="font-display font-semibold text-sm text-white flex items-center gap-2">
+              <span class="cmp-card__dot" style="background:#4ade80"></span>
+              <span id="slot2Name">Option 3</span>
+            </span>
+            <span class="badge badge-green" id="slot2PanelsBadge">18 panels</span>
+          </div>
+          <div id="opt2Controls" class="space-y-3">
+            <div>
+              <label class="block text-xs text-gray-300 mb-1" for="opt2Size">System size</label>
+              <select id="opt2Size" class="field" onchange="onSlotSizeChange(2)">
+                <option value="3">3 kW AC Class</option>
+                <option value="4">4 kW AC Class</option>
+                <option value="5">5 kW AC Class</option>
+                <option value="6">6 kW AC Class</option>
+                <option value="8">8 kW AC Class</option>
+                <option value="10" selected>10 kW AC Class</option>
+                <option value="15">15 kW AC Class</option>
+                <option value="custom">Enter a panel count…</option>
+              </select>
+            </div>
+            <div id="opt2CustomWrap" class="hidden">
+              <label class="block text-xs text-gray-300 mb-1" for="opt2Panels">Number of panels</label>
+              <input type="number" id="opt2Panels" class="field" min="1" max="200" step="1" value="18"
+                     onchange="runComparison()"/>
+            </div>
+            <div>
+              <label class="block text-xs text-gray-300 mb-1" for="opt2Package">Equipment Package</label>
+              <select id="opt2Package" class="field" onchange="runComparison()">
+                <option value="standard" selected>Standard (Tier-1 + Growatt)</option>
+                <option value="economy">Economy (Budget + Local Inv.)</option>
+                <option value="premium">Premium (High-Eff + Huawei)</option>
+                <option value="hybrid_basic">Battery-ready inverter with basic mounting</option>
+                <option value="hybrid">Battery-ready inverter (battery priced separately)</option>
+              </select>
+            </div>
+          </div>
+          <p id="opt2DisabledNote" class="hidden text-xs text-gray-400 mt-2">
+            2-option comparison active. Click <strong>Three systems</strong> above to add a third configuration.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════════════════════
+         3. SIDE-BY-SIDE COMPARISON CARDS
+    ══════════════════════════════════════════════════ -->
+    <details class="card cmp-fold" id="comparisonDetails"><summary>Charts and calculation details</summary>
+
+    <!-- ══════════════════════════════════════════════════
+         4. INTERACTIVE CHART.JS VISUALIZATIONS
+    ══════════════════════════════════════════════════ -->
+    <section class="grid xl:grid-cols-2 gap-6 mb-6" aria-labelledby="chartsHeading">
+      <h2 id="chartsHeading" class="sr-only">Interactive Solar Comparison Charts</h2>
+
+      <!-- Chart 1: Interactive Metric Bar Chart -->
+      <div class="card p-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div>
+            <h3 class="font-display font-semibold text-white text-sm" id="barChartTitle">
+              Year-1 Monthly Avg Net Savings (PKR/mo)
+            </h3>
+            <p class="text-xs text-gray-400" id="barChartSub">
+              Switch metrics below to compare savings, lifecycle return, ROI, payback, or production.
+            </p>
+          </div>
+        </div>
+        <div class="flex flex-wrap gap-2 mb-4" role="tablist" aria-label="Comparison chart metric">
+          <button type="button" class="chart-tab active" data-metric="monthly_savings" onclick="setBarMetric('monthly_savings')">
+            Monthly Savings (PKR)
+          </button>
+          <button type="button" class="chart-tab" data-metric="lifecycle_net" onclick="setBarMetric('lifecycle_net')">
+            25-Yr Net Return (PKR)
+          </button>
+          <button type="button" class="chart-tab" data-metric="lifecycle_roi" onclick="setBarMetric('lifecycle_roi')">
+            25-Yr ROI (%)
+          </button>
+          <button type="button" class="chart-tab" data-metric="payback" onclick="setBarMetric('payback')">
+            Payback (Years)
+          </button>
+          <button type="button" class="chart-tab" data-metric="generation" onclick="setBarMetric('generation')">
+            Annual Yield (kWh)
+          </button>
+        </div>
+        <div class="chart-canvas-wrap" id="barChartWrap">
+          <canvas id="comparisonBarChart" aria-label="Solar system metric comparison bar chart" role="img"></canvas>
+        </div>
+        <div id="barChartFallback" class="hidden p-4 rounded-xl border border-white/10 bg-white/5 text-xs text-gray-300 mt-2">
+          Interactive bar chart is unavailable in this view. Refer to the full tabular comparison below for all exact figures.
+        </div>
+      </div>
+
+      <!-- Chart 2: 25-Year Cumulative Net Cashflow Line Chart -->
+      <div class="card p-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div>
+            <h3 class="font-display font-semibold text-white text-sm">
+              Money recovered over 25 years (Rs)
+            </h3>
+            <p class="text-xs text-gray-400" id="lineChartSub">
+              Each line starts at the installation cost below zero. Crossing zero means the system has paid for itself.
+            </p>
+          </div>
+        </div>
+        <div class="chart-canvas-wrap" id="lineChartWrap">
+          <canvas id="comparisonLineChart" aria-label="25-year cumulative net cashflow line chart" role="img"></canvas>
+        </div>
+        <div id="lineChartFallback" class="hidden p-4 rounded-xl border border-white/10 bg-white/5 text-xs text-gray-300 mt-2">
+          25-year cumulative cashflow curve is unavailable when verified tariff rates are not enabled or Chart.js cannot render. See the full comparison table below.
+        </div>
+        <p id="replacementNote" class="text-sm text-gray-300 mt-3"></p>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════════════════════
+         5. ACCESSIBLE TABULAR EQUIVALENT
+    ══════════════════════════════════════════════════ -->
+    <section class="card p-5 mb-6" aria-labelledby="tableHeading">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <div>
+          <h2 id="tableHeading" class="font-display font-semibold text-white text-base">
+            Detailed Side-by-Side Comparison Table
+          </h2>
+          <p class="text-xs text-gray-400 mt-0.5">
+            Complete tabular equivalent with explicit units: PKR, kWh, kWp DC, kW AC, years, and %.
+          </p>
+        </div>
+        <span class="badge badge-slate" id="roiHorizonBadge">25-Year Nominal Horizon</span>
+      </div>
+      <div class="cmp-table-wrap">
+        <table class="cmp-table" id="comparisonTable" aria-label="Detailed side-by-side solar system comparison">
+          <thead id="cmpTableHead"></thead>
+          <tbody id="cmpTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════════════════════
+         6. ASSUMPTIONS, ROI FORMULA & DISCLAIMERS
+    ══════════════════════════════════════════════════ -->
+    <details class="card cmp-fold" id="comparisonAssumptions">
+      <summary>How these estimates were calculated</summary>
+      <div class="grid lg:grid-cols-2 gap-5 text-xs text-gray-300">
+        <div>
+          <h3 class="font-semibold text-white mb-2">Shared Assumptions &amp; ROI Formula</h3>
+          <ul id="cmpAssumptionsList" class="space-y-1.5 list-disc pl-4"></ul>
+        </div>
+        <div>
+          <h3 class="font-semibold text-white mb-2">Limitations &amp; Non-Guarantee Disclosures</h3>
+          <ul id="cmpDisclaimersList" class="space-y-1.5 list-disc pl-4"></ul>
+        </div>
+      </div>
+    </details>
+    </details>
+    </div>
+  </div>
+
+  <script src="js/controllers/system-comparison.js"></script>
+</body>
+</html>

@@ -1,0 +1,20 @@
+# ── Phase 1 ───────────────────────────────────────────────────
+fastapi>=0.111.0
+uvicorn[standard]>=0.29.0
+pydantic[email]>=2.9.0
+pydantic-settings>=2.4.0
+python-dotenv>=1.0.1
+httpx>=0.27.0
+pytest>=8.2.0
+
+# ── Phase 2 (PostgreSQL + Auth) ───────────────────────────────
+sqlalchemy>=2.0.30
+psycopg2-binary>=2.9.9
+alembic>=1.13.1
+PyJWT>=2.8.0               # JWT — pure Python, no compilation needed
+bcrypt>=4.1.0              # password hashing — has CP314 wheels
+# passlib>=1.7.4           # removed — not compatible with bcrypt 4.x
+python-multipart>=0.0.9   # required for OAuth2PasswordRequestForm & file uploads
+
+# ── Phase 2 (Optional AI Bill Scanner) ────────────────────────
+google-genai>=1.0.0       # official Google GenAI SDK (Gemini 2.5 Flash)

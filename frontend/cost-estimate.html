@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Cost Estimate &amp; Payback — Solar Advisor</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            solar: { 400: '#fbbf24', 500: '#f59e0b', 600: '#d97706' },
+            flame: { 400: '#fb923c', 500: '#f97316', 600: '#ea580c' },
+            navy:  { 900: '#0f172a', 950: '#060d1a' },
+          },
+          fontFamily: {
+            sans:    ['Inter', 'sans-serif'],
+            display: ['Space Grotesk', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <link rel="stylesheet" href="css/shared.css"/>
+  <link rel="stylesheet" href="css/pages/cost-estimate.css"/>
+
+  <script src="js/model.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/components/sidebar.js"></script>
+  <script src="js/api.js"></script>
+  <script defer src="js/components/planning-goal.js"></script>
+</head>
+
+<body>
+
+  <div id="sa-sidebar-root"></div>
+  <main class="sa-main">
+    <div class="sa-topbar"><div class="sa-topbar__left">
+      <button class="sa-mob-menu-btn" onclick="SA.Sidebar.open()" aria-label="Open navigation">☰</button>
+      <h1 class="sa-page-title">Cost &amp; payback</h1>
+    </div></div>
+    <div class="ce-page">
+    <p class="sa-page-subtitle" id="planningGoal" hidden><span></span> <a href="dashboard.html#goalTitle">Change goal</a></p>
+      <nav id="usageChoices" aria-label="Electricity usage source" hidden>
+        <span>Base my estimate on</span>
+        <a href="cost-estimate.html?source=bills" data-source="bills">My bills</a>
+        <a href="cost-estimate.html?source=appliances" data-source="appliances">My appliances</a>
+      </nav>
+      <p id="sourceState" role="status">Loading your electricity usage…</p>
+      <section id="standaloneCost" class="ce-card ce-body" hidden>
+        <h2>Off-grid equipment budget</h2>
+        <p>Use your panel plan and battery estimate to budget for equipment. Your installer can check overnight demand and low-sun days before final sizing.</p>
+        <dl class="ce-rows" id="offGridRows"></dl>
+        <div class="ce-actions"><a class="ce-link" id="offGridPanelLink" href="solar-calculator.html#panelChoice">Choose panels</a><a class="ce-link" href="battery-backup.html">Size a battery bank</a></div>
+        <div class="ce-fields">
+          <label id="offGridPanelQuoteField" hidden>Quoted price per panel (Rs.)<input id="offGridPanelPrice" type="number" min="1" step="any"></label>
+          <label>Inverter quote (Rs.)<input id="offGridInverter" type="number" min="1" step="any" placeholder="Enter quote"></label>
+          <label>Supports, wiring and installation (Rs.)<input id="offGridInstall" type="number" min="0" step="any" placeholder="Enter quote"></label>
+        </div>
+        <p id="offGridInstallNote" hidden>Leave battery installation out of this quote if it is already included in the battery line.</p>
+        <p id="offGridTotal" class="ce-budget-total" role="status"></p>
+      </section>
+      <button id="retrySource" type="button" class="ce-link" hidden>Try again</button>
+      <section id="empty" class="ce-card" hidden>
+        <h2>Start with your solar plan</h2><p>Use your electricity bills or appliances to find the panel count for your home.</p>
+        <div class="ce-actions"><a class="sa-btn-primary sa-btn-md" href="bill-analyzer.html">Use my bills</a><a class="sa-btn-ghost sa-btn-md" href="appliances.html">Use my appliances</a></div>
+      </section>
+      <div id="plan" hidden>
+        <section class="ce-card ce-hero" aria-labelledby="planTitle">
+          <div class="ce-heading"><div><h2 id="planTitle">Your installation estimate</h2><p id="sourceText"></p><a id="editUsage" class="ce-link"></a></div><a id="editPlan" class="ce-link" href="solar-calculator.html">Edit solar plan</a></div>
+          <div class="ce-price"><span>Estimated installed price</span><strong id="sumTotal"></strong><small id="priceBasis"></small></div>
+          <h3>Monthly savings and payback</h3>
+          <p id="status" role="status"></p>
+          <div id="examples" hidden>
+            <p>Using appliances while the panels are producing power can lower your bill. Here are two examples for the same system.</p>
+            <div class="ce-examples">
+              <section><h4>Less daytime use</h4><small>Assumes you use 30% of solar output at home</small><strong id="savingsLow"></strong><span>saved per month</span><p id="paybackLow"></p></section>
+              <section><h4>More daytime use</h4><small>Assumes you use 70% of solar output at home</small><strong id="savingsHigh"></strong><span>saved per month</span><p id="paybackHigh"></p></section>
+            </div>
+            <p>Savings are first-year monthly averages after upkeep. Payback assumes you pay upfront.</p>
+          </div>
+          <details id="tariffFields" class="ce-inner"><summary id="billAction">Estimate savings from my bill</summary>
+          <div class="ce-fields">
+          <fieldset id="providerChoice"><legend>Does your electricity bill say LESCO?</legend>
+            <label><input type="radio" name="provider" value="LESCO"> Yes</label>
+            <label><input type="radio" name="provider" value="other"> No / unsure</label>
+          </fieldset>
+          <label id="periodField">Month for electricity rates<input type="month" id="period" value="2026-11"></label>
+          <label id="loadField">Approved load on your bill (kW)<input id="load" type="number" min="0.01" step="any" placeholder="Look for SAN LOAD"></label>
+          <div id="protectField"><label>Protection status on your bill<select id="protection"><option value="unknown">Unsure</option><option value="unprotected">Unprotected</option><option value="protected">Protected</option><option value="lifeline">Lifeline</option></select></label></div>
+          </div>
+          </details>
+          <p id="basisText"></p>
+          <p id="printFinance" class="ce-print-only"></p>
+          <p id="printNotes" class="ce-print-only"></p>
+          <div class="ce-actions"><button id="saveReportBtn" class="sa-btn-primary sa-btn-md" hidden>Save estimate</button><button id="dealerBtn" class="sa-btn-ghost sa-btn-md" disabled>Print dealer checklist</button><button id="printBtn" class="sa-btn-ghost sa-btn-md" disabled>Print / save PDF</button></div>
+        </section>
+        <details class="ce-card"><summary>Change price or enter a quote</summary><div class="ce-body">
+          <label id="marketBankField" class="ce-check" hidden><input type="checkbox" id="attachMarketBank"><span id="marketBankLabel"></span></label>
+          <label class="ce-check"><input type="checkbox" id="useQuote"> Use a price my installer has already given me</label>
+          <p>Use this if you know the total price for supplying and installing this system.</p>
+          <div id="quoteBox" hidden><label>Total installed price on the quote (Rs.)<input type="number" id="quote" min="1" step="any" placeholder="e.g. 1300000"></label><p id="quoteHint"></p></div>
+          <div id="benchmark"><div class="ce-fields"><label>Equipment package<select id="package"><option value="standard">Standard</option><option value="economy">Economy</option><option value="premium">Premium</option><option value="custom">Choose components</option></select></label></div>
+          <details class="ce-inner" id="parts"><summary>Customize equipment</summary><div class="ce-fields">
+          <div><p id="chosenPanel" hidden></p><label id="panelTierField">Panel price range<select id="panelTier"><option value="standard">Standard</option><option value="economy">Economy</option><option value="high-eff">High efficiency</option><option value="premium">Premium</option></select></label><a id="changePanel" class="ce-link" href="solar-calculator.html#panelChoice">Change panel</a></div>
+          <div><div class="ce-help"><label for="inverterTier">Inverter</label><button type="button" id="inverterHelp" aria-label="Help choosing an inverter" aria-expanded="false" aria-controls="inverterTip">?</button>
+          <p id="inverterTip" hidden>This category sets the inverter allowance. Use your installer’s quote for a specific model and ask them to check it against your panels. The hybrid allowance covers the inverter. Battery costs appear separately.</p></div><select id="inverterTier"><option value="growatt">Standard grid-connected</option><option value="local">Budget grid-connected</option><option value="huawei">Premium grid-connected</option><option value="hybrid">Battery-ready (hybrid)</option></select></div>
+          <label>Panel supports<select id="mounting"><option value="anodized">Standard support allowance</option><option value="basic">Basic galvanized steel</option><option value="premium">Heavy-duty steel allowance</option></select><small id="roofMountBasis"></small></label>
+          </div></details>
+          <details class="ce-inner"><summary>Add meter or connection charges</summary><label>Amount on your utility notice (Rs.)<input id="meterFee" type="number" min="0" step="any" placeholder="Optional"></label><p>Include only charges you expect to pay separately.</p></details>
+          </div>
+          <details class="ce-inner" id="breakdown"><summary>See price breakdown</summary><dl class="ce-rows" id="priceRows"></dl>
+          <div id="lineEditor" hidden><label id="lineLabel" for="lineAmount"></label><input type="number" id="lineAmount" min="0.01" step="0.01" placeholder="Total price in rupees">
+          <div class="ce-actions"><button type="button" id="applyLine" class="sa-btn-primary sa-btn-md">Use this price</button><button type="button" id="includeLine" class="ce-link">Included in another item</button><button type="button" id="restoreLine" class="ce-link">Restore estimate</button><button type="button" id="cancelLine" class="ce-link">Cancel</button></div></div></details>
+        </div></details>
+        <details id="billSettings" class="ce-card" hidden><summary>See how your savings were calculated</summary><div class="ce-body">
+          <label><input type="checkbox" id="includeExport"> Include payment for surplus solar</label>
+          <div id="exportOptions" hidden><label>How does your agreement credit exports?<select id="exportMode"><option value="net_billing_2026">New 2026 net-billing agreement</option><option value="user_entered_export_rate">A different price per unit on my agreement</option></select></label>
+          <p id="regulatedRate"></p><a class="ce-link" id="rateSource" href="https://nepra.org.pk/tariff/Tariff/Notifications/2026/01%20Jan/S.R.O.%2042%281%292026%20dated%2013.01.2026.pdf">NEPRA’s 2026 rate decision</a>
+          <label id="customExport" hidden>Price per unit on your agreement (Rs.)<input type="number" id="exportRate" min="0" step="any" placeholder="Enter the documented rate"></label>
+          <p>Use this for agreements that pay per exported unit. Older agreements that offset units need a different calculation.</p></div>
+          <p class="caseNote" hidden>Bill breakdown for the lower daytime-use example (30%).</p>
+          <dl class="ce-rows" id="savingRows"></dl><div id="sources"></div>
+        </div></details>
+        <details id="returns" class="ce-card" hidden><summary>Expected savings over 10 and 25 years</summary><div class="ce-body">
+          <p>Lower daytime-use example (30%). These totals account for the installation price, upkeep and inverter replacement.</p><dl id="returnRows" class="ce-rows"></dl>
+          <details class="ce-inner"><summary>Long-term assumptions</summary><div class="ce-fields">
+          <label>Yearly drop in panel output (%)<input type="number" id="aging" value="0.5" min="0" max="5" step="0.1"></label>
+          <label>Annual upkeep (Rs.)<input type="number" id="upkeep" value="6000" min="0" step="any"></label>
+          <label>Inverter replacement year (0 to skip)<input type="number" id="replacement" value="12" min="0" max="30" step="1"></label>
+          <label>Yearly electricity price change (%)<input type="number" id="rateGrowth" value="0" min="-10" max="20" step="0.1"></label>
+          </div></details></div></details>
+        <details id="months" class="ce-card" hidden><summary>Compare monthly bills</summary><div class="ce-body"><p>Lower daytime-use example (30%). Both bills use your recorded units and the selected tariff month.</p><div class="ce-scroll"><table><thead><tr><th>Month</th><th>Recorded units</th><th>Before solar (Rs.)</th><th>After solar (Rs.)</th></tr></thead><tbody id="monthRows"></tbody></table></div></div></details>
+        <details class="ce-card" id="financingControls"><summary>Paying in instalments?</summary><div class="ce-body"><fieldset id="financeModes"><legend>How would you like to estimate payments?</legend>
+          <label><input type="radio" name="financeMode" value="product" checked> Choose a financing product</label>
+          <label><input type="radio" name="financeMode" value="custom"> Enter my own quote</label></fieldset>
+          <div id="customFinance" hidden><p>Replace the example terms with your lender’s quote.</p>
+          <div class="ce-fields"><label>Down payment (%)<input type="number" id="deposit" value="20" min="0" max="90" step="any"></label><label>Annual markup (%)<input type="number" id="loanRate" value="22" min="0" max="60" step="any"></label><label>Loan term (months)<input type="number" id="term" value="36" min="1" max="120" step="1"></label></div>
+          <dl class="ce-rows" id="loanRows"></dl>
+          </div><div id="productFinance">
+            <template id="financePickerTemplate"><details class="ce-finance-picker"><summary>Choose a financing product</summary>
+              <label>Search by bank or product<input type="search" autocomplete="off"></label>
+              <div class="ce-fields"><label>Products<select data-scope><option value="home">Home financing</option><option value="all">All records</option></select></label>
+              <label>Type<select data-type><option value="">All types</option><option>Islamic</option><option>Conventional</option></select></label>
+              <label>Terms<select data-status><option value="">All terms</option><option value="active_published">Published</option><option value="active_quote_required">Quote required</option></select></label></div>
+              <div class="ce-finance-list"><table><thead><tr><th>Bank &amp; product</th><th>Min. down</th><th>Term</th></tr></thead><tbody></tbody></table></div>
+              <p role="status" hidden>No matching products. Try another search or filter.</p>
+            </details></template>
+            <div id="marketFinance" class="market-picker"></div>
+            <div id="financeScenario" hidden>
+              <label class="ce-check" id="meezanHistoryField" hidden><input type="checkbox" id="meezanHistory"> My on-grid application qualifies for the 12-month credit history minimum down payment of 15%</label>
+              <div class="ce-fields">
+                <label>Down payment (%)<input id="marketDeposit" type="number" min="0" max="90" step="any" required></label>
+                <label>Annual markup (%)<input id="marketRate" type="number" min="0" max="60" step="any" placeholder="Enter a lender quote" required></label>
+                <label>Term (months)<input id="marketTerm" type="number" min="1" max="120" step="1" required></label>
+              </div>
+              <label class="ce-check" id="financeBatteryField" hidden><input type="checkbox" id="financeBattery"> My lender confirms both the battery and its installation can be financed</label>
+            </div>
+            <div id="marketPayments" role="status"></div>
+          </div></div></details>
+      </div>
+    </div>
+    <section id="dealerSheet" aria-label="Solar dealer checklist">
+      <h1>Solar Advisor · Dealer quote checklist</h1>
+      <dl id="dealerRows" class="ce-rows"></dl>
+      <h2>Ask the dealer to confirm</h2>
+      <p>Panel model, dimensions and usable roof space. Inverter model and warranty. Battery capacity and backup hours if required. Installation, protection, taxes and utility charges included in the written quote.</p>
+    </section>
+  </main>
+  <script src="js/components/market-picker.js"></script>
+  <script src="js/controllers/cost-estimate.js"></script>
+</body></html>

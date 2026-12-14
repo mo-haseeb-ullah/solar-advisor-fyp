@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Your appliances — Solar Advisor</title>
+    <link rel="stylesheet" href="css/shared.css" />
+    <link rel="stylesheet" href="css/pages/appliances.css" />
+    <script src="js/model.js"></script>
+    <script src="js/app.js"></script>
+    <script src="js/components/sidebar.js"></script>
+    <script src="js/api.js"></script>
+    <script defer src="js/appliance-routines.js"></script>
+    <script defer src="js/controllers/appliances.js"></script>
+  </head>
+  <body>
+    <div id="sa-sidebar-root"></div>
+    <main class="sa-main">
+      <header class="sa-topbar">
+        <div class="sa-topbar__left">
+          <button
+            class="sa-mob-menu-btn"
+            type="button"
+            aria-label="Open navigation"
+            onclick="SA.Sidebar.open()"
+          >
+            ☰
+          </button>
+          <h1 class="sa-page-title">Your appliances</h1>
+        </div>
+      </header>
+      <div class="ap-wrap">
+        <p id="status" role="status">Loading your appliances…</p>
+        <button id="retry" hidden>Try again</button>
+        <div class="ap-layout">
+          <section class="ap-card" aria-labelledby="addTitle">
+            <h2 id="addTitle">What do you use at home?</h2>
+            <p class="muted">
+              Add appliances that run the same hours together. Add a separate entry for a different size or
+              routine.
+            </p>
+            <button id="custom" type="button">Add a custom appliance</button>
+            <div id="choices" class="ap-choices"></div>
+            <details id="more">
+              <summary>More appliances</summary>
+              <div id="extra" class="ap-choices"></div>
+            </details>
+          </section>
+          <section id="editorSlot" class="ap-card">
+            <div id="editorIdle">
+              <h2>Appliance details</h2>
+              <p class="muted">Choose an appliance to enter its size and routine.</p>
+            </div>
+            <form id="editor" aria-labelledby="editTitle" hidden>
+              <h2 id="editTitle" tabindex="-1"></h2>
+              <div class="ap-editor-body">
+                <div id="fields" class="ap-fields"></div>
+                <p id="hint" class="muted"></p>
+                <p id="draft" aria-live="polite"></p>
+              </div>
+              <div class="ap-actions">
+                <button class="primary" id="save">Save appliance</button
+                ><button type="button" id="cancel">Cancel</button>
+              </div>
+            </form>
+          </section>
+        </div>
+        <aside class="ap-card ap-summary">
+          <h2>Estimated monthly use</h2>
+          <strong id="total" class="ap-total">—</strong>
+          <p id="basis" class="muted"></p>
+          <div id="topUse"></div>
+          <div class="ap-actions">
+            <a href="solar-calculator.html?from=appliances" id="solar">Size my solar system</a
+            ><a href="battery-backup.html" id="battery">Plan battery backup</a>
+          </div>
+        </aside>
+        <section class="ap-card ap-saved">
+          <h2 id="savedTitle">Saved appliances</h2>
+          <p id="savedEmpty" class="muted"></p>
+          <table id="savedTable" aria-labelledby="savedTitle" hidden>
+            <thead>
+              <tr>
+                <th scope="col">Appliance</th>
+                <th scope="col">Quantity</th>
+                <th scope="col">Routine</th>
+                <th scope="col">Monthly use</th>
+                <th scope="col">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="saved"></tbody>
+          </table>
+          <details id="manage" hidden>
+            <summary>Manage list</summary>
+            <div class="ap-actions">
+              <button id="export">Download list</button><button id="clear">Remove all</button>
+            </div>
+          </details>
+        </section>
+      </div>
+    </main>
+  </body>
+</html>

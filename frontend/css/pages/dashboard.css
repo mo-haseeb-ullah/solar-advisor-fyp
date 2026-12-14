@@ -1,0 +1,53 @@
+/* ═══════════════════════════════════════════════════════════
+   SOLAR ADVISOR — DASHBOARD PAGE STYLES
+   Only dashboard-specific rules. Shared tokens and components
+   (buttons, cards, sidebar, topbar) are in css/shared.css
+   ═══════════════════════════════════════════════════════════ */
+
+/* ── Legacy class aliases (HTML still uses old names) ───────── */
+/* These map old .card / .glass names to shared.css equivalents */
+.card  { background: #0d1929; border: 1px solid rgba(255,255,255,.07); border-radius: 16px; }
+html:not(.dark) .card { background: #fff; border-color: rgba(0,0,0,.08); }
+
+
+[hidden] { display: none !important; }
+.details-sources, .detail-summary, .detail-charts { --accent: #ffbf65; --muted: #b5c6d6; --track: #273950; }
+html:not(.dark) :is(.details-sources, .detail-summary, .detail-charts) {
+  --accent: #864600; --muted: #495e72; --track: #dae3ec;
+}
+.details-sources { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; margin: 0 0 1rem; }
+.details-sources a { border: 1px solid var(--track); border-radius: .6rem; padding: .45rem .85rem; }
+.details-sources [aria-current] { color: var(--accent); border-color: currentColor; font-weight: 700; }
+.detail-summary, .detail-charts { padding: clamp(1rem, 2vw, 2rem); margin-bottom: 1.25rem; }
+.detail-summary { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5rem; border-top: 2px solid var(--accent); }
+.detail-summary h2, .detail-charts h2 { font-size: 1.1rem; font-weight: 650; }
+.detail-summary strong { display: block; margin: .45rem 0; font-size: clamp(1.45rem, 2.5vw, 2.6rem); line-height: 1.15; }
+.detail-summary p, .detail-charts p { color: var(--muted); margin: .35rem 0; }
+.detail-summary a, .detail-charts a { display: table; color: var(--accent); margin-top: .6rem; text-decoration: underline; text-underline-offset: 3px; }
+#usageRows { display: grid; gap: .65rem; margin: 1rem 0; }
+.usage-row { display: grid; grid-template-columns: minmax(7rem, 1fr) minmax(4rem, 3fr) minmax(8.5rem, auto); align-items: center; gap: 1rem; }
+.usage-row span { text-transform: capitalize; }
+.usage-row strong { font-variant-numeric: tabular-nums; text-align: end; }
+.usage-row meter { width: 100%; height: .7rem; appearance: none; background: var(--track); border: 0; border-radius: 1rem; }
+.usage-row meter::-webkit-meter-bar { height: 100%; background: var(--track); border: 0; border-radius: 1rem; }
+.usage-row meter::-webkit-meter-optimum-value { background: var(--accent); border-radius: 1rem; }
+.usage-row meter::-moz-meter-bar { background: var(--accent); border-radius: 1rem; }
+@media (max-width: 760px) {
+  .detail-summary { grid-template-columns: 1fr; }
+  .usage-row { grid-template-columns: 1fr auto; gap: .25rem; }
+  .usage-row meter { grid-column: 1 / -1; grid-row: 2; }
+}
+/* ── Empty state ─────────────────────────────────────────────── */
+.empty-dash { text-align: center; padding: 40px 20px; }
+
+/* ── Trend labels ────────────────────────────────────────────── */
+.stat-up { color: #4ade80; font-size: 11px; font-weight: 600; }
+.stat-dn { color: #f87171; font-size: 11px; font-weight: 600; }
+
+/* ── Light mode overrides ─────────────────────────────────────── */
+html:not(.dark) .text-gray-400 { color: #64748b; }
+html:not(.dark) .text-gray-500 { color: #94a3b8; }
+html:not(.dark) .text-gray-300 { color: #374151; }
+@media (max-width: 760px) {
+  .sa-topbar__right { flex-wrap: wrap; max-width: 100%; }
+}

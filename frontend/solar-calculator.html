@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Solar Calculator — Solar Advisor</title>
+
+  <!-- ── Google Fonts ── -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+
+  <!-- ── Tailwind CDN + project colour tokens ── -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            solar: { 400: '#fbbf24', 500: '#f59e0b', 600: '#d97706' },
+            flame: { 400: '#fb923c', 500: '#f97316', 600: '#ea580c' },
+            navy:  { 900: '#0f172a', 950: '#060d1a' },
+          },
+          fontFamily: {
+            sans:    ['Inter', 'sans-serif'],
+            display: ['Space Grotesk', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <!-- ── Shared design system styles ── -->
+  <link rel="stylesheet" href="css/shared.css"/>
+
+  <!-- ── Page-specific styles (system cards, comparison table, roof viz) ── -->
+  <link rel="stylesheet" href="css/pages/solar-calc.css"/>
+
+  <!-- ── Model (data layer) → App bootstrap → Sidebar component ── -->
+  <!-- Load order matters: model before app, app before sidebar -->
+  <script src="js/model.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/components/sidebar.js"></script>
+  <!-- ── Environmental impact share-image generator (UC-06 / FR_08) ── -->
+  <script src="js/components/impact-image.js"></script>
+  <!-- ── API service — backend integration (Phase 3) ── -->
+  <script src="js/api.js?v=4b2332a117b5"></script>
+  <script defer src="js/components/planning-goal.js"></script>
+</head>
+
+<body>
+
+  <!-- Sidebar component root — replaced by SA.Sidebar.mount() -->
+  <div id="sa-sidebar-root"></div>
+
+  <!-- ══════════════════════════════════════════════════
+       MAIN CONTENT AREA
+       .sa-main provides the left margin offset for the
+       fixed sidebar and consistent page padding.
+  ══════════════════════════════════════════════════ -->
+  <div class="sa-main">
+
+    <!-- ── Page top bar ── -->
+    <div class="sa-topbar">
+      <div class="sa-topbar__left">
+        <!-- Mobile hamburger — shows sidebar on small screens -->
+        <button class="sa-mob-menu-btn" onclick="SA.Sidebar.open()" aria-label="Open navigation">
+          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+          </svg>
+        </button>
+        <div>
+          <h1 class="sa-page-title">Solar System Calculator</h1>
+          <!-- Updated dynamically by renderLoadSummary() -->
+          <p class="sa-page-subtitle" id="subTitle">Size a system from your electricity usage.</p>
+        </div>
+      </div>
+      <div class="sa-topbar__right">
+        <button onclick="window.print()" class="sa-btn-primary sa-btn-sm flex items-center gap-2">
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"/>
+          </svg>
+          Download PDF
+        </button>
+      </div>
+    </div><!-- /sa-topbar -->
+    <p class="sa-page-subtitle" id="planningGoal" hidden><span></span> <a href="dashboard.html#goalTitle">Change goal</a></p>
+
+    <div class="sc-plan">
+      <div class="sc-source-row">
+        <div class="sc-source" role="radiogroup" aria-labelledby="scSourceLabel">
+          <span id="scSourceLabel">Base my solar plan on</span>
+          <label><input type="radio" name="usageSource" value="bills"><span>My bills</span></label>
+          <label><input type="radio" name="usageSource" value="appliances"><span>My appliances</span></label>
+        </div>
+        <a id="editSource" hidden class="sa-btn-ghost sa-btn-sm">Edit usage</a>
+      </div>
+      <div id="billSizingChoices" role="group" aria-labelledby="billSizingLabel" hidden>
+        <p id="billSizingLabel" class="text-xs font-semibold text-gray-300 mb-2">Size the system for</p>
+        <div class="sc-bh-target-grid">
+          <button type="button" id="targetAnnualBtn" class="sc-target-btn active" onclick="setBillSizingTarget('annual_average')">
+            <span class="sc-target-btn__title">Average usage</span>
+            <span id="targetAnnualMeta" class="sc-target-btn__meta">Offsets full-year energy</span>
+          </button>
+          <button type="button" id="targetPeakBtn" class="sc-target-btn" onclick="setBillSizingTarget('peak_month')">
+            <span class="sc-target-btn__title">Highest recorded month</span>
+            <span id="targetPeakMeta" class="sc-target-btn__meta">Uses peak month city NASA irradiance</span>
+          </button>
+        </div>
+      </div>
+
+    <!-- ── No-appliances explicit demo preview banner ── -->
+    <div id="noBanner"
+         class="hidden card p-5 mb-6 flex items-center gap-4"
+         style="border-color:rgba(245,158,11,.25);background:rgba(245,158,11,.05)">
+      <div class="w-10 h-10 rounded-xl bg-solar-500/15 flex items-center justify-center flex-shrink-0">
+        <svg class="w-5 h-5 text-solar-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+        </svg>
+      </div>
+      <div class="flex-1 min-w-0">
+        <p class="text-sm font-semibold text-white">Sample household</p>
+        <p class="text-xs text-gray-400 mt-0.5">
+          No saved appliances or manual monthly kWh entered yet.
+          <a href="appliances.html" class="text-solar-400 underline">Add your appliances</a>
+          or enter a manual monthly kWh below for your actual household recommendation.
+        </p>
+      </div>
+    </div>
+
+    <!-- ── Explicit error / validation banner (no silent fallback) ── -->
+    <div id="sizingErrorBanner"
+         class="hidden card p-4 mb-6 text-sm"
+         role="alert"
+         style="border-color:rgba(239,68,68,.35);background:rgba(239,68,68,.08);color:#fca5a5">
+    </div>
+
+
+      <section id="recBox" class="card sc-plan-hero" aria-labelledby="recSize" aria-live="polite">
+        <p class="sc-plan-label" id="planLabel">Your solar plan</p>
+        <h2 id="recSize">Calculating your plan…</h2>
+        <p id="recReason"></p>
+        <p id="recInverter" hidden></p>
+        <p id="smallArrayInverterNote" hidden>With a small array, ask your installer to check that the panels can reach the inverter’s minimum solar input voltage.</p>
+        <details id="inverterCheckDetails" hidden>
+          <summary>Checks before choosing an inverter</summary>
+          <p id="inverterSizingBasis"></p>
+          <p>Ask your installer to check the voltage of the panels wired together in hot and cold weather, the inverter’s start-up voltage, operating voltage range (MPPT), and input current limits. For hybrid, also check that the inverter supports the exact battery model.</p>
+        </details>
+        <p id="sourceSummary" class="my-2 text-sm"></p>
+        <button id="useRecordedBills" type="button" class="sa-btn-ghost sa-btn-sm" hidden>Use recorded bill units</button>
+        <p id="planCaution"></p>
+        <div id="planActions" class="hidden sc-actions">
+          <a href="cost-estimate.html?from=solar" class="sa-btn-primary sa-btn-md">See estimated cost</a>
+          <a href="#roofFeasibilityCard" id="openRoof" class="sa-btn-ghost sa-btn-md">Check my roof</a>
+          <a href="system-comparison.html?from=solar" class="sa-btn-ghost sa-btn-md">Compare sizes</a>
+        </div>
+        <details id="billHistoryBanner" class="hidden mt-3">
+          <summary>Bill usage details</summary>
+          <span id="scBhCoverageBadge" class="badge badge-rec"></span>
+          <p id="scBhBasisNote" class="text-xs text-gray-400 mt-1"></p>
+          <div class="sc-bh-stats mt-3">
+            <div class="sc-bh-stat">
+              <span class="sc-bh-stat__label">Average monthly units</span>
+              <strong id="scBhMean" class="sc-bh-stat__val">—</strong>
+            </div>
+            <div class="sc-bh-stat">
+              <span class="sc-bh-stat__label">Highest Recorded Month</span>
+              <strong id="scBhPeak" class="sc-bh-stat__val">—</strong>
+            </div>
+            <div class="sc-bh-stat">
+              <span id="scBhAnnualLabel" class="sc-bh-stat__label">Annual Load Basis</span>
+              <strong id="scBhAnnual" class="sc-bh-stat__val">—</strong>
+            </div>
+          </div>
+        </details>
+      </section>
+      <details class="card sc-fold" id="panelChoice">
+        <summary>Choose a panel wattage</summary>
+        <label for="panelType">Panel wattage</label>
+        <select id="panelType" class="field" onchange="recalculate()">
+          <option value="585">585 W · Jinko Tiger Neo</option><option value="640">640 W · LONGi Hi-MO X10</option><option value="550">550 W · Canadian Solar HiKu6</option>
+          <option value="500">500 W · LONGi Mono Half-Cut</option><option value="400">400 W · JA Solar</option><option value="market">Choose a market model</option><option value="quote">Use my quoted panel</option>
+        </select>
+        <div id="marketPanels" class="market-picker" hidden></div>
+        <template id="panelPickerTemplate">
+          <details class="panel-picker">
+            <summary>Choose a panel</summary>
+            <div class="panel-picker-body">
+              <div class="panel-picker-filters">
+                <label>Search panels<input type="search" placeholder="Brand or model" autocomplete="off"></label>
+                <label>Wattage<select><option value="">All wattages</option></select></label>
+              </div>
+              <div class="panel-picker-results">
+                <table aria-label="Matching panel models">
+                  <colgroup><col><col class="watts"><col class="price"></colgroup>
+                  <thead><tr><th scope="col">Panel model</th><th scope="col">Watts</th><th scope="col">Price (Rs.)</th></tr></thead>
+                  <tbody></tbody>
+                </table>
+                <p role="status" hidden>No matching panels. Try another search or wattage.</p>
+              </div>
+            </div>
+          </details>
+        </template>
+        <fieldset id="quoteFields" hidden>
+          <legend>Copy these three numbers from the panel datasheet</legend>
+          <div class="sc-quote-grid">
+            <label>Power (W)<input class="field" id="quoteWatts" type="number" min="100" max="800" step="1" placeholder="e.g. 640" onchange="recalculate()"></label>
+            <label>Length (mm)<input class="field" id="quoteLength" type="number" min="1" placeholder="e.g. 2382" onchange="recalculate()"></label>
+            <label>Width (mm)<input class="field" id="quoteWidth" type="number" min="1" placeholder="e.g. 1134" onchange="recalculate()"></label>
+          </div>
+          <p id="quoteHint" role="status"></p>
+        </fieldset>
+        <div id="panelGuide"></div>
+        <div id="panelSources" hidden></div>
+      </details>
+
+
+
+      <details class="card sc-fold" id="roofFeasibilityCard">
+        <summary>Will these panels fit my roof?</summary>
+        <p id="roofScoreBadge">Enter your roof measurements to check the fit.</p>
+          <div class="space-y-2.5 mb-3">
+            <div>
+              <label for="roofInputMode" class="text-xs text-gray-400 mb-1 block">How will you measure your space?</label>
+              <select id="roofInputMode" class="field text-xs py-1.5" onchange="toggleRoofInputMode()">
+                <option value="area" selected>Clear space (ft²)</option>
+                <option value="marla">House size (marla)</option>
+                <option value="dimensions">Length × Width (ft)</option>
+              </select>
+            </div>
+
+            <div id="roofMarlaWrap" class="hidden">
+              <label for="roofMarla" class="text-xs text-gray-400 mb-1 block">House size (marla)</label>
+              <input id="roofMarla" type="number" min="0" step="any" class="field text-sm py-1.5" placeholder="e.g. 5" oninput="updateMarlaHint()" onchange="recalculate()">
+              <p id="marlaHint" aria-live="polite"></p>
+            </div>
+            <div id="roofAreaWrap">
+              <div>
+                <label for="roofArea" class="text-xs text-gray-400">Clear space (ft²)</label>
+                <button type="button" id="clearSpaceHelp" class="sc-photo-help" aria-label="What counts as clear space?" aria-controls="clearSpaceHint" aria-expanded="false">i</button>
+                <p id="clearSpaceHint" hidden>Measure one open patch, leaving out tanks, stairs and access paths. For a sloping roof, measure along the slope.</p>
+              </div>
+              <input id="roofArea" type="number" min="0" step="any" class="field text-sm py-1.5"
+                     placeholder="e.g. 800" onchange="recalculate()"/>
+            </div>
+
+            <div id="roofDimWrap" class="hidden grid grid-cols-2 gap-2">
+              <div>
+                <label for="roofLength" class="text-xs text-gray-400 mb-1 block">Length (ft)</label>
+                <input id="roofLength" type="number" min="1" step="0.5" class="field text-sm py-1.5"
+                       placeholder="e.g. 20" onchange="recalculate()"/>
+              </div>
+              <div>
+                <label for="roofWidth" class="text-xs text-gray-400 mb-1 block">Width (ft)</label>
+                <input id="roofWidth" type="number" min="1" step="0.5" class="field text-sm py-1.5"
+                       placeholder="e.g. 15" onchange="recalculate()"/>
+              </div>
+            </div>
+
+            <div class="grid sm:grid-cols-2 gap-2">
+              <fieldset class="sc-setups">
+                <legend>How will the panels sit? (optional)</legend>
+                <label><input type="radio" name="roofSetup" value="unspecified" checked> Unsure yet</label>
+                <div class="sc-setup-row">
+                  <label><input type="radio" name="roofSetup" value="terrace_rows"> Tilted rows on a flat chhat</label>
+                  <button type="button" class="sc-photo-help" aria-label="Show photo of tilted rows on a flat chhat" aria-expanded="false" aria-controls="photo-terrace_rows">!</button>
+                  <figure id="photo-terrace_rows" hidden>
+                    <img src="images/roof/terrace_rows.webp" alt="Separate rows of panels tilted on low stands on a flat terrace." width="560" height="420" loading="lazy">
+                    <figcaption>Separate rows of panels tilted on low stands on a flat terrace. <a href="https://www.amberandwaseem.com/images/projects/2014/Installation%20at%20Bank%20Lahore/SCSB2.jpg" target="_blank" rel="noopener">Photo: Amber &amp; Waseem</a></figcaption>
+                  </figure>
+                </div>
+                <div class="sc-setup-row">
+                  <label><input type="radio" name="roofSetup" value="raised_canopy"> Raised above a terrace or carport</label>
+                  <button type="button" class="sc-photo-help" aria-label="Show photo of raised above a terrace or carport" aria-expanded="false" aria-controls="photo-raised_canopy">!</button>
+                  <figure id="photo-raised_canopy" hidden>
+                    <img src="images/roof/raised_canopy.webp" alt="Panels on tall posts with open space underneath." width="560" height="420" loading="lazy">
+                    <figcaption>Panels on tall posts with open space underneath. <a href="https://solarinstallationlahore.com/assets/img/elevated-rooftop-install-hero.jpg" target="_blank" rel="noopener">Photo: Solar Installation Lahore</a></figcaption>
+                  </figure>
+                </div>
+                <div class="sc-setup-row">
+                  <label><input type="radio" name="roofSetup" value="flush_slope"> Following a sloping roof</label>
+                  <button type="button" class="sc-photo-help" aria-label="Show photo of following a sloping roof" aria-expanded="false" aria-controls="photo-flush_slope">!</button>
+                  <figure id="photo-flush_slope" hidden>
+                    <img src="images/roof/flush_slope.webp" alt="Panels mounted close to the roof, following its slope." width="560" height="420" loading="lazy">
+                    <figcaption>Panels mounted close to the roof, following its slope. <a href="https://images.greenbuildingadvisor.com/app/uploads/2018/07/24221623/PV_array_6035_MedRes-700x525.jpg" target="_blank" rel="noopener">Photo: Green Building Advisor</a></figcaption>
+                  </figure>
+                </div>
+                <label id="legacyRoofOption" hidden><input type="radio" name="roofSetup" value="flat"> <span></span></label>
+                <p id="setupAssumption">First estimate uses 75% of your clear space. The shape and layout affect how many panels fit.</p>
+              </fieldset>
+              <div>
+                <label for="roofOrientation" class="text-xs text-gray-400 mb-1 block">Which way will the panels face?</label>
+                <select id="roofOrientation" aria-describedby="roofDirectionHint" class="field text-xs py-1.5" onchange="recalculate()">
+                  <option value="south" selected>South (starting estimate)</option>
+                  <option value="southeast">Southeast</option>
+                  <option value="southwest">Southwest</option>
+                  <option value="flat">Laid flat, facing straight up</option>
+                  <option value="east">East</option>
+                  <option value="west">West</option>
+                  <option value="north">North</option>
+                </select>
+                <p id="roofDirectionHint" class="text-xs text-gray-400 mt-1">Use the direction the tilted panels will face. If you’re unsure, leave South for a first estimate.</p>
+              </div>
+            </div>
+
+            <div>
+              <label for="roofShading" class="text-xs text-gray-400 mb-1 block">How much shade reaches the panels?</label>
+              <select id="roofShading" aria-describedby="roofShadingHint" class="field text-xs py-1.5" onchange="recalculate()">
+                <option value="none" selected>No shade (0% loss)</option>
+                <option value="partial">Some morning or evening shade (15% loss)</option>
+                <option value="moderate">Some midday shade (30% loss)</option>
+                <option value="heavy">Heavy shade (50% loss)</option>
+              </select>
+              <p id="roofShadingHint" class="text-xs text-gray-400 mt-1">These are estimated energy losses. Actual loss depends on when shade falls and how much of each panel it covers.</p>
+            </div>
+          </div>
+
+          <div id="roofErrorMsg" class="hidden text-xs rounded-lg p-2.5 mb-3"
+               style="background:rgba(239,68,68,.10);border:1px solid rgba(239,68,68,.3);color:#fca5a5"></div>
+
+          <div id="roofResult" class="hidden">
+            <div class="sc-output" role="status">
+              <span>Estimated electricity from your roof</span>
+              <strong id="roofGeneration"></strong><span>units per year</span>
+              <p id="roofMsg"></p>
+            </div>
+            <details id="roofMath" class="text-sm">
+              <summary>How we estimated space and output</summary>
+              <dl id="roofStatsList" class="mt-3 space-y-2"></dl>
+              <p id="roofDisclaimer" class="mt-3 text-xs text-gray-400"></p>
+            </details>
+          </div>
+      </details>
+      <details class="card sc-fold" id="planSettings"><summary>Adjust city, usage and assumptions</summary>
+          <!-- 2-col grid of select inputs; onchange triggers full recalculation -->
+          <div class="grid sm:grid-cols-2 gap-4">
+            <div>
+              <label for="citySelect" class="block text-sm font-medium text-gray-300 mb-1.5">City</label>
+              <select id="citySelect" class="field" onchange="recalculate()">
+                <option value="Karachi">Karachi (Sindh)</option>
+                <option value="Lahore">Lahore (Punjab)</option>
+                <option value="Islamabad">Islamabad (ICT)</option>
+                <option value="Quetta">Quetta (Balochistan)</option>
+                <option value="Multan">Multan (Punjab)</option>
+                <option value="Peshawar">Peshawar (KPK)</option>
+                <option value="Faisalabad">Faisalabad (Punjab)</option>
+                <option value="Hyderabad">Hyderabad (Sindh)</option>
+                <option value="Sukkur">Sukkur (Sindh)</option>
+                <option value="Rawalpindi">Rawalpindi (Punjab)</option>
+                <option value="Bahawalpur">Bahawalpur (Punjab)</option>
+                <option value="Gwadar">Gwadar (Balochistan)</option>
+                <option value="Sialkot">Sialkot (Punjab)</option>
+              </select>
+            </div>
+            <div>
+              <label for="effSelect" class="block text-sm font-medium text-gray-300 mb-1.5">Output after typical system losses</label>
+              <select id="effSelect" class="field" onchange="recalculate()">
+                <option value="0.72">72% · Higher losses</option>
+                <option value="0.76" selected>76% · Starting estimate</option>
+                <option value="0.80">80% · Lower losses</option>
+                <option value="0.85">85% · Optimistic</option>
+              </select>
+              <p class="text-xs text-gray-400">At 76%, every 100 ideal units become about 76 after heat and other system losses. Shade is applied separately.</p>
+            </div>
+            <div>
+              <label for="marginSelect" class="block text-sm font-medium text-gray-300 mb-1.5">Plan for higher electricity use</label>
+              <select id="marginSelect" class="field" onchange="recalculate()">
+                <option value="1.00" selected>Use my current consumption</option>
+                <option value="1.10">10% more electricity</option>
+                <option value="1.15">15% more electricity</option>
+                <option value="1.25">25% more electricity</option>
+              </select>
+            </div>
+            <div class="sm:col-span-2">
+              <p class="text-xs text-gray-400">For example, 10% more raises a 200-unit monthly target to 220 units.</p>
+              <p id="usageBasis" class="mt-3 font-semibold"></p>
+              <label><input type="checkbox" id="useManualUnits" onchange="toggleUsageTrial()"> Try a different monthly usage</label>
+              <div id="manualWrap" hidden>
+                <label for="manualMonthlyKwh">Electricity used in one month (kWh)</label>
+                <input id="manualMonthlyKwh" class="field" type="number" min="0.01" step="any" placeholder="e.g. 234 units" onchange="clearBillAmountMode(); recalculate()">
+                <p class="text-xs text-gray-400">Untick the box to return to your saved usage.</p>
+              </div>
+              <div class="sc-output" role="status"><span>Plan with these settings</span><strong id="settingsResult"></strong><a href="#recBox">View full recommendation ↑</a></div>
+            </div>
+          </div>
+
+      </details>
+      <details class="card sc-fold" id="monthlyYieldCard"><summary>See month-by-month generation</summary>
+        <p id="monthlyYieldSubtitle"></p>
+          <div class="overflow-x-auto">
+            <table class="w-full min-w-[350px] text-xs" id="monthlyYieldTable"></table>
+          </div>
+              </details>
+      <details class="card sc-fold" id="co2ImpactCard"><summary>Environmental impact</summary>
+        <span id="co2BasisBadge" class="badge"></span>
+          <p>Estimated yearly emissions avoided using Pakistan’s grid average</p>
+          <p class="text-2xl font-display font-bold text-green-400" id="co2KgVal">—</p>
+          <p class="text-xs text-gray-400 mb-3" id="co2TonnesVal">—</p>
+          <div id="co2StatsList" class="space-y-1 text-xs mb-3"></div>
+          <div class="p-2.5 rounded-lg text-[11px] text-gray-400 space-y-1"
+               style="background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06)">
+            <p id="co2AssumptionNote"></p>
+            <p id="co2SourceNote"></p>
+          </div>
+          <div class="sa-impact-actions">
+            <button type="button" id="solarDownloadImpactBtn" class="sa-impact-btn" disabled aria-disabled="true">
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+              </svg>
+              Download impact image
+            </button>
+            <span id="solarImpactShareStatus" class="sa-impact-status" role="status" aria-live="polite">
+              Waiting for verified CO₂ calculation.
+            </span>
+          </div>
+              </details>
+      <details class="card sc-fold"><summary>Why this many panels?</summary>
+        <p id="sizingExplanation"></p>
+      </details>
+    </div>
+  </div><!-- /sa-main -->
+
+  <!-- ── Calculator controller (no inline logic above this line) ── -->
+  <script src="js/components/market-picker.js"></script>
+  <script src="js/controllers/solar-calc.js?v=market1"></script>
+
+</body>
+</html>

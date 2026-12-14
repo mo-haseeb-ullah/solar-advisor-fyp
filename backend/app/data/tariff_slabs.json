@@ -1,0 +1,307 @@
+{
+  "fiscal_year": "2024-25 (dated repo baseline)",
+  "effective_period": "Dated FY 2024-25 baseline (pre-SRO verification — indicative estimate)",
+  "provider_scope": "XWDISCOs (LESCO, IESCO, GEPCO, FESCO, MEPCO, PESCO, HESCO, QESCO, SEPCO)",
+  "tariff_category": "Domestic General Supply A-1a (Single-Phase < 5 kW Block Estimate)",
+  "source": "NEPRA Domestic Residential Tariff Structure (nepra.org.pk) — dated baseline rates preserved for legacy calculator compatibility",
+  "is_estimate": true,
+  "billing_type": "block",
+  "note": "Legacy compatibility profile used by solar/net-metering calculators when no official tariff profile is requested.",
+  "assumptions": [
+    "Block tariff applied to total entered monthly kWh using dated FY 2024-25 baseline slab rates.",
+    "Default Fuel Cost Adjustment (FCA) assumed at Rs. 3.23/kWh unless overridden.",
+    "Taxes modeled from repo baseline: 17% GST on (energy + FCA), 1.5% Electricity Duty and 0.43% NJ Surcharge on energy, Rs. 40 meter rent, optional Rs. 35 TV fee."
+  ],
+  "missing_adjustments": [
+    "Monthly NEPRA FCA notification changes (positive or negative per billing month).",
+    "Quarterly Tariff Adjustments (QTA) and Financing Cost / PHL surcharges.",
+    "Current CY 2026 S.R.O. 279(I)/2026 slab rates, 18% GST, and sanctioned-load monthly fixed charges (Rs. 200-675/kW/month).",
+    "6-month rolling Protected (<=200 kWh) vs. Un-Protected eligibility history.",
+    "K-Electric separate tariff schedule, 3-phase Time-of-Use (A-1b Peak/Off-Peak >= 5 kW), and non-filer advance income tax."
+  ],
+
+  "energy_slabs": [
+    {
+      "id": "protected",
+      "label": "Protected (<=50 units)",
+      "min_units": 0,
+      "max_units": 50,
+      "rate_per_kwh": 3.95,
+      "condition": "Only applies if household consumes <=50 units consistently"
+    },
+    {
+      "id": "slab_1",
+      "label": "Slab 1 (1-100 units)",
+      "min_units": 1,
+      "max_units": 100,
+      "rate_per_kwh": 7.74
+    },
+    {
+      "id": "slab_2",
+      "label": "Slab 2 (101-200 units)",
+      "min_units": 101,
+      "max_units": 200,
+      "rate_per_kwh": 10.06
+    },
+    {
+      "id": "slab_3",
+      "label": "Slab 3 (201-300 units)",
+      "min_units": 201,
+      "max_units": 300,
+      "rate_per_kwh": 12.15
+    },
+    {
+      "id": "slab_4",
+      "label": "Slab 4 (301-700 units)",
+      "min_units": 301,
+      "max_units": 700,
+      "rate_per_kwh": 17.59
+    },
+    {
+      "id": "slab_5",
+      "label": "Slab 5 (>700 units)",
+      "min_units": 701,
+      "max_units": null,
+      "rate_per_kwh": 20.69
+    }
+  ],
+
+  "additional_charges": {
+    "fuel_cost_adjustment_per_kwh": 3.23,
+    "gst_percent": 17.0,
+    "electricity_duty_percent": 1.5,
+    "nj_surcharge_percent": 0.43,
+    "meter_rent_flat": 40.0,
+    "tv_fee_flat": 35.0,
+    "note": "FCA changes every month via NEPRA notification. 3.23 is the approximate baseline average."
+  },
+
+  "official_schedules": {
+    "lesco_a1a_sro279_2026": {
+      "schedule_id": "lesco_a1a_sro279_2026",
+      "provider": "LESCO",
+      "provider_name": "Lahore Electric Supply Company (LESCO)",
+      "category_code": "A-1(a)",
+      "category_label": "A-1(a) General Supply Tariff — Residential (Non-ToU, Sanctioned Load < 5 kW)",
+      "base_tariff_effective_from": "2026-02-12",
+      "effective_from": "2026-09-01",
+      "effective_to": "2026-11-30",
+      "effective_period_label": "Sep–Nov 2026 Notified Schedule (S.R.O. 279(I)/2026 + S.R.O. 1501(I)/2026)",
+      "supported_billing_months": ["2026-09", "2026-10", "2026-11"],
+      "sanctioned_load_min_kw": 0.1,
+      "sanctioned_load_max_exclusive_kw": 5.0,
+      "notification_summary": "GoP Ministry of Energy S.R.O. 279(I)/2026 (12-02-2026, PDF pp. 1, 15, 25-27) modifying LESCO S.R.O. 46(I)/2026 (13-01-2026, PDF pp. 1, 42-44 Annex-V), plus NEPRA S.R.O. 1501(I)/2026 (07-09-2026, PDF p. 1 Para 2) 2nd Quarter CY 2026 QTA (Sep-Nov 2026); cross-verified against LESCO Official Bill Estimator.",
+      "regulator_vs_notified_note": "NEPRA Decision No. NEPRA/R/DG(Trf)/TRF-100/2935-57 (11-02-2026, Annex-III, PDF p. 26) determined LESCO cost-of-service residential variable rates (Rs. 24.05-36.71/kWh), whereas consumer billing uses the Federal Government notified GoP Applicable Uniform Tariff in S.R.O. 279(I)/2026 Annex-A-1 Column D (Rs. 10.54-47.20/kWh) and Column B fixed charges (Rs. 200-675/kW/month).",
+      "source_urls": [
+        "https://nepra.org.pk/tariff/Tariff/Notifications/2026/02%20Feb/S.R.O.%20279(1)2026%20dated%2012-02-2026.pdf",
+        "https://nepra.org.pk/tariff/Tariff/Notifications/2026/01%20Jan/S.R.O.%2046(1)2026%20dated%2013.01.2026.pdf",
+        "https://nepra.org.pk/tariff/Tariff/Notifications/2026/09%20Sep/SRO%201501(I)-2026%20Dated%2007-09-2026.pdf",
+        "https://nepra.org.pk/tariff/Tariff/Ex-WAPDA%20DISCOS/2026/TRF-100%20XWDISCOS%20AND%20KE%20RATIONALIZATION%20OF%20TARIFF%2011-02-2026%202935-57.pdf",
+        "https://misreports.lesco.gov.pk:36247/Modules/BillCalcNew/BillCalc.asp"
+      ],
+      "protected_slabs": [
+        {
+          "id": "protected_1_100",
+          "label": "Protected 001–100 Units",
+          "min_units": 1,
+          "max_units": 100,
+          "rate_per_kwh": 10.54,
+          "previous_slab_rate_per_kwh": null,
+          "previous_slab_cap_units": 0,
+          "fixed_per_kw_month": 200.0,
+          "nepra_determined_lesco_rate": 24.05
+        },
+        {
+          "id": "protected_101_200",
+          "label": "Protected 101–200 Units (1-Previous-Slab Benefit)",
+          "min_units": 101,
+          "max_units": 200,
+          "rate_per_kwh": 13.01,
+          "previous_slab_rate_per_kwh": 10.54,
+          "previous_slab_cap_units": 100,
+          "fixed_per_kw_month": 300.0,
+          "nepra_determined_lesco_rate": 28.41
+        }
+      ],
+      "unprotected_slabs": [
+        {
+          "id": "unprotected_1_100",
+          "label": "Un-Protected 001–100 Units",
+          "min_units": 1,
+          "max_units": 100,
+          "rate_per_kwh": 22.44,
+          "fixed_per_kw_month": 275.0,
+          "nepra_determined_lesco_rate": 28.97
+        },
+        {
+          "id": "unprotected_101_200",
+          "label": "Un-Protected 101–200 Units",
+          "min_units": 101,
+          "max_units": 200,
+          "rate_per_kwh": 28.91,
+          "fixed_per_kw_month": 300.0,
+          "nepra_determined_lesco_rate": 31.92
+        },
+        {
+          "id": "unprotected_201_300",
+          "label": "Un-Protected 201–300 Units",
+          "min_units": 201,
+          "max_units": 300,
+          "rate_per_kwh": 33.10,
+          "fixed_per_kw_month": 350.0,
+          "nepra_determined_lesco_rate": 31.81
+        },
+        {
+          "id": "unprotected_301_400",
+          "label": "Un-Protected 301–400 Units",
+          "min_units": 301,
+          "max_units": 400,
+          "rate_per_kwh": 36.46,
+          "fixed_per_kw_month": 400.0,
+          "nepra_determined_lesco_rate": 31.48
+        },
+        {
+          "id": "unprotected_401_500",
+          "label": "Un-Protected 401–500 Units",
+          "min_units": 401,
+          "max_units": 500,
+          "rate_per_kwh": 38.95,
+          "fixed_per_kw_month": 500.0,
+          "nepra_determined_lesco_rate": 31.31
+        },
+        {
+          "id": "unprotected_501_600",
+          "label": "Un-Protected 501–600 Units",
+          "min_units": 501,
+          "max_units": 600,
+          "rate_per_kwh": 40.22,
+          "fixed_per_kw_month": 675.0,
+          "nepra_determined_lesco_rate": 30.95
+        },
+        {
+          "id": "unprotected_601_700",
+          "label": "Un-Protected 601–700 Units",
+          "min_units": 601,
+          "max_units": 700,
+          "rate_per_kwh": 41.85,
+          "fixed_per_kw_month": 675.0,
+          "nepra_determined_lesco_rate": 31.28
+        },
+        {
+          "id": "unprotected_above_700",
+          "label": "Un-Protected Above 700 Units",
+          "min_units": 701,
+          "max_units": null,
+          "rate_per_kwh": 47.20,
+          "fixed_per_kw_month": 675.0,
+          "nepra_determined_lesco_rate": 31.49
+        }
+      ],
+      "charges_and_taxes": {
+        "fc_surcharge_unprotected_per_kwh": 3.23,
+        "qta_per_kwh": 0.5194,
+        "qta_sro": "S.R.O. 1501(I)/2026 (07-09-2026, PDF p. 1 Para 2)",
+        "electricity_duty_percent": 1.5,
+        "gst_percent": 18.0,
+        "minimum_charge_single_phase": 75.0,
+        "minimum_charge_three_phase": 150.0,
+        "tv_fee_flat": 0.0
+      },
+      "lagged_fca_by_billing_month": {
+        "2026-09": {
+          "sro": "S.R.O. 1499(I)/2026 (04-09-2026, PDF p. 14)",
+          "rate_per_kwh": 2.0581,
+          "reference_consumption_month": "2026-07"
+        },
+        "2026-10": {
+          "sro": "S.R.O. 1754(I)/2026 (07-10-2026, PDF p. 15)",
+          "rate_per_kwh": 1.1086,
+          "reference_consumption_month": "2026-08"
+        },
+        "2026-11": {
+          "sro": "S.R.O. 2094(I)/2026 (06-11-2026, PDF p. 17)",
+          "rate_per_kwh": 2.3673,
+          "reference_consumption_month": "2026-09"
+        }
+      }
+    },
+    "lesco_a1b_tou_sro279_2026": {
+      "schedule_id": "lesco_a1b_tou_sro279_2026",
+      "provider": "LESCO",
+      "provider_name": "Lahore Electric Supply Company (LESCO)",
+      "category_code": "A-1(b)",
+      "category_label": "A-1(b) General Supply Tariff — Residential Time-of-Use (Sanctioned Load >= 5 kW)",
+      "base_tariff_decision_date": "2026-02-11",
+      "base_tariff_notification_date": "2026-02-12",
+      "base_tariff_effective_from": "2026-02-12",
+      "effective_from": "2026-09-01",
+      "effective_to": "2026-11-30",
+      "effective_period_label": "Sep–Nov 2026 Notified ToU Schedule (S.R.O. 279(I)/2026 + S.R.O. 1501(I)/2026)",
+      "supported_billing_months": ["2026-09", "2026-10", "2026-11"],
+      "sanctioned_load_min_kw": 5.0,
+      "peak_rate_per_kwh": 46.85,
+      "offpeak_rate_per_kwh": 34.53,
+      "fixed_per_kw_month": 675.0,
+      "fixed_min_load_ratio": 0.5,
+      "peak_hours_by_season": {
+        "Dec–Feb": "5:00 PM to 9:00 PM (remaining 20 hours Off-Peak)",
+        "Mar–May": "6:00 PM to 10:00 PM (remaining 20 hours Off-Peak)",
+        "Jun–Aug": "7:00 PM to 11:00 PM (remaining 20 hours Off-Peak)",
+        "Sep–Nov": "6:00 PM to 10:00 PM (remaining 20 hours Off-Peak)"
+      },
+      "notification_summary": "GoP Ministry of Energy S.R.O. 279(I)/2026 (12-02-2026, PDF p. 15 Annex-A-1 Col. B & Col. D, fn. 5–6) modifying LESCO S.R.O. 46(I)/2026 (13-01-2026, PDF pp. 42–44 Annex-V Part-I Clause 10 & Part-II A-1 Clauses 3–4), plus NEPRA S.R.O. 1501(I)/2026 (07-09-2026, PDF p. 1 Para 2) 2nd Quarter CY 2026 QTA (Sep–Nov 2026); cross-verified 0.00 PKR diff against LESCO Official Bill Estimator (selConn=3).",
+      "regulator_vs_notified_note": "NEPRA Decision No. NEPRA/R/DG(Trf)/TRF-100/2935-57 (11-02-2026) determined uniform with-PYA ToU variable rates (Peak Rs. 33.09 / Off-Peak Rs. 24.67/kWh), whereas consumer billing uses the Federal Government notified GoP Applicable Uniform Tariff in S.R.O. 279(I)/2026 Annex-A-1 Column D (Peak Rs. 46.85 / Off-Peak Rs. 34.53/kWh) and Column B fixed charges (Rs. 675/kW/month on max(50% sanctioned load, MDI)).",
+      "source_urls": [
+        "https://nepra.org.pk/tariff/Tariff/Notifications/2026/02%20Feb/S.R.O.%20279(1)2026%20dated%2012-02-2026.pdf",
+        "https://nepra.org.pk/tariff/Tariff/Notifications/2026/01%20Jan/S.R.O.%2046(1)2026%20dated%2013.01.2026.pdf",
+        "https://nepra.org.pk/tariff/Tariff/Notifications/2026/09%20Sep/SRO%201501(I)-2026%20Dated%2007-09-2026.pdf",
+        "https://nepra.org.pk/tariff/Tariff/Ex-WAPDA%20DISCOS/2026/TRF-100%20XWDISCOS%20AND%20KE%20RATIONALIZATION%20OF%20TARIFF%2011-02-2026%202935-57.pdf",
+        "https://misreports.lesco.gov.pk:36247/Modules/BillCalcNew/BillCalc.asp"
+      ],
+      "charges_and_taxes": {
+        "fc_surcharge_per_kwh": 3.23,
+        "qta_per_kwh": 0.5194,
+        "qta_sro": "S.R.O. 1501(I)/2026 (07-09-2026, PDF p. 1 Para 2)",
+        "electricity_duty_percent": 1.5,
+        "gst_percent": 18.0,
+        "non_filer_ait_percent": 7.5,
+        "non_filer_ait_threshold_pkr": 25000.0,
+        "tv_fee_flat": 0.0
+      },
+      "lagged_fca_by_billing_month": {
+        "2026-09": {
+          "sro": "S.R.O. 1499(I)/2026 (04-09-2026, PDF p. 14)",
+          "rate_per_kwh": 2.0581,
+          "reference_consumption_month": "2026-07"
+        },
+        "2026-10": {
+          "sro": "S.R.O. 1754(I)/2026 (07-10-2026, PDF p. 15)",
+          "rate_per_kwh": 1.1086,
+          "reference_consumption_month": "2026-08"
+        },
+        "2026-11": {
+          "sro": "S.R.O. 2094(I)/2026 (06-11-2026, PDF p. 17)",
+          "rate_per_kwh": 2.3673,
+          "reference_consumption_month": "2026-09"
+        }
+      }
+    }
+  },
+
+  "net_metering": {
+    "buyback_rate_per_kwh": 19.32,
+    "policy": "NEPRA Net Metering Regulations 2015 (amended 2022)",
+    "registration_fee": 35000,
+    "eligible_discos": ["LESCO","IESCO","GEPCO","FESCO","MEPCO","PESCO","HESCO","QESCO","SEPCO"]
+  },
+
+  "solar_reference": {
+    "grid_emission_factor_kg_per_kwh": 0.46,
+    "tree_absorbs_kg_co2_per_year": 21.77,
+    "avg_car_emits_kg_co2_per_year": 4600,
+    "default_system_efficiency": 0.85,
+    "default_safety_margin": 1.25,
+    "default_panel_watt": 500,
+    "cost_per_kw_installed_rs": 185000
+  }
+}

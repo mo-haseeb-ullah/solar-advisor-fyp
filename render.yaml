@@ -1,0 +1,33 @@
+# Combined web service. Select the reviewed branch during Blueprint setup.
+# Enter the external PostgreSQL URL with SSL in Render's secret fields.
+services:
+  - type: web
+    name: solar-advisor-api
+    runtime: docker
+    dockerfilePath: ./deploy/Dockerfile.web
+    dockerContext: .
+    region: singapore
+    plan: free
+    autoDeployTrigger: "off"
+    healthCheckPath: /health
+    envVars:
+      - key: PORT
+        value: "8001"
+      - key: APP_ENV
+        value: production
+      - key: DEBUG
+        value: "false"
+      - key: DATABASE_URL
+        sync: false
+      - key: SECRET_KEY
+        generateValue: true
+      - key: FRONTEND_ORIGIN
+        value: https://solar.behist.com
+      - key: BACKEND_URL
+        value: https://solar.behist.com/api
+      - key: MAIL_TRANSPORT
+        value: brevo
+      - key: BREVO_API_KEY
+        sync: false
+      - key: BREVO_SENDER_EMAIL
+        sync: false

@@ -1,0 +1,112 @@
+/* Keep shell icons sized even when the shared utility CDN is unavailable. */
+.sa-sidebar svg { width: 1rem; height: 1rem; flex-shrink: 0; }
+.ce-page {
+  --surface: #fff;
+  --line: #cbd5e1;
+  --soft: #f7f8fa;
+  --muted: #475569;
+  --accent: #914409;
+  width: min(100%, 960px);
+  margin: 0 auto 3rem;
+  color: #19283b;
+}
+.dark .ce-page {
+  --surface: #101d2e;
+  --line: #334358;
+  --soft: #152437;
+  --muted: #b3bfd0;
+  --accent: #ffc15c;
+  color: #f0f4f9;
+}
+#financeModes { border: 0; padding: 0; margin: 0 0 1rem; }
+#financeModes label { display: inline-flex; gap: .4rem; align-items: center; margin: .5rem 1rem 0 0; }
+.ce-page #financeModes input { width: auto; min-height: 0; margin: 0; }
+.ce-finance-picker { padding: .7rem; border: 1px solid var(--line); border-radius: 8px; }
+.ce-finance-picker summary { cursor: pointer; font-weight: 600; }
+.ce-finance-picker[open] summary { margin-bottom: .7rem; }
+.ce-finance-list { overflow: auto; max-height: 18rem; }
+.ce-finance-list table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+.ce-finance-list th, .ce-finance-list td { padding: .5rem .3rem; text-align: left; border-bottom: 1px solid var(--line); }
+.ce-finance-list th:first-child { width: 62%; }
+.ce-finance-list button { color: inherit; text-align: left; background: transparent; border: 0; font: inherit; cursor: pointer; font-weight: 600; }
+.ce-finance-list small { display: block; color: var(--muted); }
+#standaloneCost { padding: 1.2rem; }
+.ce-budget-total, #chosenPanel { font-weight: 650; }
+.ce-page [hidden] { display: none !important; }
+.ce-card { border: 1px solid var(--line); border-radius: 16px; background: var(--surface); margin: 0 0 12px; }
+.ce-hero, #empty { padding: clamp(18px, 3vw, 34px); border-top: 3px solid #e99816; }
+.ce-heading, .ce-actions, .ce-rows > div { display: flex; gap: 12px; justify-content: space-between; align-items: baseline; flex-wrap: wrap; }
+.ce-page h2 { font: 650 clamp(20px, 3vw, 28px)/1.2 'Space Grotesk',sans-serif; }
+.ce-page p, .ce-page small { color: var(--muted); font-size: .9rem; line-height: 1.55; }
+.ce-page p { margin: .45rem 0; }
+.ce-price { display: grid; gap: 4px; margin: 22px 0; }
+.ce-price strong { color: var(--accent); font: 650 clamp(30px, 4vw, 42px)/1.15 'Space Grotesk', sans-serif; }
+.ce-page h3, .ce-examples h4 { font-weight: 650; }
+.ce-examples { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 12px; margin: 14px 0; }
+.ce-examples section { display: grid; padding: 16px; background: var(--soft); border: 1px solid var(--line); border-radius: 12px; }
+.ce-examples strong { margin-top: 14px; font: 650 clamp(22px, 3vw, 30px)/1.2 'Space Grotesk', sans-serif; }
+.ce-examples span { color: var(--muted); font-size: .85rem; }
+.ce-link { color: var(--accent); }
+#sources { margin-top: 12px; display: grid; gap: 6px; overflow-wrap: anywhere; }
+.ce-link { text-decoration: underline; text-underline-offset: 3px; font-size: .9rem; }
+.ce-actions { justify-content: flex-start; align-items: center; margin-top: 16px; }
+.ce-page button:disabled { opacity: .56; cursor: default; }
+.ce-page summary { cursor: pointer; padding: 16px 20px; font-weight: 650; }
+.ce-body { padding: 0 20px 20px; max-width: 840px; }
+.ce-inner { margin-top: 12px; border-top: 1px solid var(--line); }
+.ce-inner summary { font-size: .92rem; padding: 12px 0; }
+.ce-fields { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,200px),1fr)); gap: 16px; margin: 12px 0; }
+.ce-page label { display: block; font-size: .9rem; font-weight: 550; }
+.ce-page select, .ce-page input:not([type=checkbox],[type=range]) {
+  display: block; width: 100%; margin-top: 5px; padding: 9px 12px; border: 1px solid var(--line);
+  color: inherit; background: var(--soft); border-radius: 8px; min-height: 42px;
+}
+.dark .ce-page input { color-scheme: dark; }
+.ce-page input { accent-color: #ec981f; }
+.ce-check { align-self: center; }
+.ce-page :focus-visible { outline: 2px solid #d38300; outline-offset: 3px; }
+.ce-rows > div { padding: 9px 0; gap: 8px; border-bottom: 1px solid var(--line); font-size: .91rem; }
+.ce-rows dd { font-weight: 650; }
+.ce-scroll { overflow-x: auto; }
+.ce-page table { width: 100%; font-size: .9rem; border-collapse: collapse; }
+.ce-page th, .ce-page td { padding: 8px 5px; border-bottom: 1px solid var(--line); text-align: right; }
+.ce-page th:first-child, .ce-page td:first-child { text-align: left; }
+#status:not(:empty) { border-inline-start: 3px solid #e4a037; padding-left: 10px; }
+@media (max-width: 680px) {
+  .ce-heading { align-items: flex-start; }
+}
+.ce-print-only { display: none; }
+@media print {
+  .ce-print-only { display: block; }
+  #financingControls, #printFinance:empty { display: none !important; }
+  #tariffFields, #billSettings .ce-body > p, #sources { display: none; }
+  #sa-sidebar-root, .sa-sidebar, .sa-topbar button, .ce-actions, .ce-link, .ce-fields, .ce-body > label, #benchmark, #quoteBox { display: none !important; }
+  .sa-main { margin: 0 !important; padding: 0 !important; }
+  html.dark body, .dark .ce-page, .ce-page { color: #111 !important; background: #fff !important; --surface: white; --soft: white; --muted: #333; --line: #ccc; --accent: #333; }
+  .ce-card { break-inside: avoid; }
+}
+
+#providerChoice label { display: inline-flex; align-items: center; gap: .4rem; margin: .5rem 1rem .25rem 0; }
+#providerChoice legend { font-size: .9rem; font-weight: 600; }
+.ce-help { position: relative; display: flex; gap: .4rem; align-items: center; }
+#inverterHelp { color: var(--accent); width: 24px; height: 24px; border: 1px solid var(--line); border-radius: 50%; }
+#inverterTip { position: absolute; z-index: 2; top: 100%; left: 0; padding: 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); box-shadow: 0 4px 12px #0003; }
+.ce-price-edit { display: inline-block; margin-inline-start: 12px; }
+#lineEditor { border: 1px solid var(--line); background: var(--soft); padding: 14px; border-radius: 10px; margin-block: 12px; }
+#regulatedRate[hidden] + #rateSource { display: none; }
+@media print { #lineEditor, #inverterTip, #exportOptions, #billSettings label { display: none !important; } }
+
+#usageChoices { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 14px; }
+#usageChoices span { margin-right: 6px; font-weight: 600; }
+#usageChoices a { padding: 8px 14px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); }
+#usageChoices a[aria-current="page"] { border-color: var(--accent); color: var(--accent); font-weight: 650; }
+@media print { #usageChoices, #retrySource { display: none; } }
+
+#dealerSheet { display: none; }
+@media print {
+  .print-dealer .sa-main > :not(#dealerSheet) { display: none !important; }
+  .print-dealer #dealerSheet { display: block; color: #111; background: white; font: 11pt/1.35 sans-serif; }
+  #dealerSheet h1 { font-size: 19pt; margin-bottom: 1rem; }
+  #dealerSheet h2 { font-size: 13pt; margin-top: 1rem; }
+  #dealerRows > div { display: grid; grid-template-columns: 1fr 1fr; padding: 4pt 0; border-bottom: 1px solid #ddd; }
+}
