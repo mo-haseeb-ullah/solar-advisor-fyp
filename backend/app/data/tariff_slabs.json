@@ -9,8 +9,8 @@
   "note": "Legacy compatibility profile used by solar/net-metering calculators when no official tariff profile is requested.",
   "assumptions": [
     "Block tariff applied to total entered monthly kWh using dated FY 2024-25 baseline slab rates.",
-    "Default Fuel Cost Adjustment (FCA) assumed at Rs. 3.23/kWh unless overridden.",
-    "Taxes modeled from repo baseline: 17% GST on (energy + FCA), 1.5% Electricity Duty and 0.43% NJ Surcharge on energy, Rs. 40 meter rent, optional Rs. 35 TV fee."
+    "The legacy estimate uses the configured fuel adjustment unless overridden.",
+    "Taxes modeled from repo baseline: configured GST on (energy + FCA), 1.5% Electricity Duty and 0.43% NJ Surcharge on energy, Rs. 40 meter rent, optional Rs. 35 TV fee."
   ],
   "missing_adjustments": [
     "Monthly NEPRA FCA notification changes (positive or negative per billing month).",
@@ -73,8 +73,10 @@
     "nj_surcharge_percent": 0.43,
     "meter_rent_flat": 40.0,
     "tv_fee_flat": 35.0,
-    "note": "FCA changes every month via NEPRA notification. 3.23 is the approximate baseline average."
+    "note": "FCA changes every month via NEPRA notification. This rate applies only to the legacy baseline."
   },
+
+  "export_rates_pkr_per_kwh": {"net_billing_2026": 8.13},
 
   "official_schedules": {
     "lesco_a1a_sro279_2026": {

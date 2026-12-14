@@ -45,7 +45,7 @@ class BillInput(BaseModel):
         description="Optional actual billed amount from your DISCO bill (PKR) for comparison against the computed tariff amount",
     )
     include_tv_fee: bool = Field(default=True,  description="Add TV license fee in legacy mode (abolished in CY 2026 official LESCO schedule)")
-    fca_per_unit:   float = Field(default=3.23, description="Fuel Cost Adjustment Rs/unit (used in legacy block estimate mode)")
+    fca_per_unit:   Optional[float] = Field(default=None, description="Fuel Cost Adjustment Rs/unit (used in legacy block estimate mode)")
     # Official tariff context fields (optional; when omitted, legacy_block_estimate is preserved for backward compatibility)
     tariff_profile: Optional[str] = Field(
         default=None,
@@ -619,7 +619,7 @@ class FullReportInput(BaseModel):
     cost_per_kw:   float = 185000.0
     panel_brand:   str   = ""
     inverter_brand:str   = ""
-    fca_per_unit:  float = 3.23
+    fca_per_unit:  Optional[float] = None
 
 
 class FullReportResult(BaseModel):

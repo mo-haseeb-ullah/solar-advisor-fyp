@@ -8,6 +8,7 @@
 from __future__ import annotations
 
 import json
+import math
 from decimal import Decimal, ROUND_HALF_UP
 from functools import lru_cache
 from pathlib import Path
@@ -41,6 +42,13 @@ class TariffUnsupportedError(ValueError):
 def _load_tariff_config() -> dict:
     """Load tariff_slabs.json once (UTF-8) as the single source of truth."""
     return json.loads(_TARIFF_FILE.read_text(encoding="utf-8"))
+
+
+def legacy_fca_rate() -> float:
+    rate = _load_tariff_config()["additional_charges"].get("fuel_cost_adjustment_per_kwh")
+    if type(rate) not in (float, int) or not math.isfinite(rate):
+        raise ValueError("Configure a finite legacy fuel adjustment rate.")
+    return float(rate)
 
 
 # Backwards-compatible export derived from tariff_slabs.json (imported by netmeter_service.py)
@@ -173,7 +181,7 @@ def _build_actual_comparison(
 
 def _calculate_legacy_bill(
     units: float,
-    fca_per_unit: float = 3.23,
+    fca_per_unit: Optional[float] = None,
     include_tv_fee: bool = True,
     actual_bill_pkr: Optional[float] = None,
 ) -> BillBreakdown:
@@ -181,6 +189,8 @@ def _calculate_legacy_bill(
     cfg = _load_tariff_config()
     slabs = cfg["energy_slabs"]
     charges = cfg["additional_charges"]
+    if fca_per_unit is None:
+        fca_per_unit = legacy_fca_rate()
 
     units = round(units, 2)
     slab = _get_slab(units, slabs)
@@ -214,7 +224,7 @@ def _calculate_legacy_bill(
         BillLineItem(
             key="fuel_cost_adjustment",
             label="Fuel Cost Adjustment (FCA)",
-            basis=f"{units:g} kWh × Rs. {fca_per_unit:.2f}/kWh (legacy baseline)",
+            basis=f"{units:g} kWh × Rs. {fca_per_unit:g}/kWh (legacy baseline)",
             amount=fca,
         ),
         BillLineItem(
@@ -227,7 +237,7 @@ def _calculate_legacy_bill(
         BillLineItem(
             key="gst",
             label="General Sales Tax (GST)",
-            basis="Legacy 17% on Subtotal",
+            basis=f"Legacy {gst_rate * 100:g}% on Subtotal",
             amount=gst,
         ),
         BillLineItem(
@@ -984,7 +994,7 @@ def estimate_units_from_amount(amount: float, provider: str, month: str, db=None
 
 def calculate_bill(
     units: Optional[float] = None,
-    fca_per_unit: float = 3.23,
+    fca_per_unit: Optional[float] = None,
     include_tv_fee: bool = True,
     actual_bill_pkr: Optional[float] = None,
     *,

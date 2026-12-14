@@ -46,7 +46,7 @@ def _get_psh(city: str) -> float:
     return _CITIES.get(city, {}).get("psh", 5.0)
 
 
-def _get_effective_rate(monthly_kwh: float, fca: float = 3.23) -> float:
+def _get_effective_rate(monthly_kwh: float, fca: float | None = None) -> float:
     """Effective all-in Rs/kWh including taxes (used for self-saving calculation)."""
     bill = calculate_bill(monthly_kwh, fca_per_unit=fca)
     return bill.effective_rate

@@ -8,6 +8,7 @@
 import json
 from pathlib import Path
 from fastapi import APIRouter
+from app.services.bill_calculator import _load_tariff_config, legacy_fca_rate
 
 router = APIRouter(prefix="/tariff", tags=["Tariff Reference"])
 
@@ -20,7 +21,7 @@ def get_tariff_slabs():
     Returns the configured NEPRA residential electricity tariff
     including energy slabs, fixed charges, taxes, and net metering rate.
     """
-    return json.loads((_DATA / "tariff_slabs.json").read_text(encoding="utf-8"))
+    return _load_tariff_config()
 
 
 @router.get("/cities", summary="Pakistani cities with Peak Sun Hours and DISCO")
@@ -42,15 +43,15 @@ def get_appliances_catalog():
     return json.loads((_DATA / "appliances_catalog.json").read_text(encoding="utf-8"))
 
 
-@router.get("/fca", summary="Current Fuel Cost Adjustment info")
+@router.get("/fca", summary="Legacy fuel adjustment assumption")
 def get_fca():
     """
-    Returns the current FCA value used in bill calculations.
+    Returns the fuel adjustment used for legacy estimates.
     In production this would be updated monthly from NEPRA notifications.
     """
     return {
-        "fca_per_kwh": 3.23,
+        "fca_per_kwh": legacy_fca_rate(),
         "month": "2024-25 average",
-        "source": "NEPRA monthly FCA notification",
-        "note": "FCA changes every month. This is an approximate average for FY 2024-25.",
+        "source": "Configured legacy estimate",
+        "note": "FCA changes every month. This default applies only to the FY 2024-25 baseline.",
     }

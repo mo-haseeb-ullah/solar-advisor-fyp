@@ -477,10 +477,14 @@ def calculate_cost_estimate(
         if inp.export_rate_pkr_per_kwh is not None:
             raise ValueError("Choose the agreement-rate option to enter a different export price.")
         # Regulation 14 values exports at NAEPP. CY 2026 power purchase price decision, para. 36.
-        export_rate = 8.13
+        rate = _load_tariff_config().get("export_rates_pkr_per_kwh", {}).get(export_regime)
+        if type(rate) not in (int, float) or not math.isfinite(rate) or rate < 0:
+            raise ValueError("A valid 2026 net-billing export rate must be configured.")
+        export_rate = round(float(rate), 4)
+        rate_label = f"{export_rate:.4f}".rstrip("0").rstrip(".")
         export_disclosure = (
             "New 2026 net-billing agreement. CY 2026 national average energy purchase price "
-            "of Rs. 8.13 per unit, under NEPRA Prosumer Regulation 14. "
+            f"of Rs. {rate_label} per unit, under NEPRA Prosumer Regulation 14. "
             "Later years use the same export rate as a planning assumption."
         )
     else:

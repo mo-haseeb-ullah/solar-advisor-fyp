@@ -462,7 +462,7 @@ def _build_tier_option(
     sqft_per: float,
     bill_before_total: float,
     effective_rate: float,
-    fca_per_unit: float,
+    fca_per_unit: Optional[float],
 ) -> SolarTierOption:
     panel_count = math.ceil((tier_kw * 1000.0) / panel_watt)
     panel_array_kw = round((panel_count * panel_watt) / 1000.0, 3)
@@ -522,7 +522,7 @@ def calculate_solar(
     safety_margin:      float = DEFAULT_SAFETY_MARGIN,
     panel_watt:         int   = DEFAULT_PANEL_WATT,
     cost_per_kw:        float = COST_PER_KW,
-    fca_per_unit:       float = 3.23,
+    fca_per_unit:       Optional[float] = None,
     use_demo_fallback:  bool  = False,
     irradiance_profile: Optional[IrradianceProfile] = None,
     allow_live_nasa:    Optional[bool] = None,
